@@ -366,11 +366,6 @@
     <input type="date" id="filterFUDate" onchange="renderOutstanding()" title="Follow-up date: from (leave 'To' empty for a single day)">
     <label for="filterFUDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
     <input type="date" id="filterFUDateTo" onchange="renderOutstanding()" title="Follow-up date: to">
-    <select id="filterFUMode" onchange="renderOutstanding()" title="Which follow-ups to list for the chosen dates">
-      <option value="both">Done + Scheduled</option>
-      <option value="sched">Scheduled (next follow-up / promise date)</option>
-      <option value="done">Follow-up done (history date)</option>
-    </select>
     <button class="btn btn-sm" type="button" onclick="setOFUToday()" style="background:#e8eaf6">Today</button>
     <button class="btn btn-sm" type="button" id="fuDateClear" onclick="clearOFUDate()" style="display:none;background:#ffebee;color:#c62828">✕ Clear</button>
     <span id="countLabel" style="margin-left:auto;font-size:11px;color:#888"></span>
@@ -447,12 +442,6 @@
       <option value="">All Salesmen</option>
     </select>
     <input type="text" id="histSearch" placeholder="🔍 Search party…" oninput="renderHistory()">
-    <label for="histFrom" style="font-size:11px;font-weight:700;color:#1a237e">Follow-up date From</label>
-    <input type="date" id="histFrom" onchange="renderHistory()">
-    <label for="histTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
-    <input type="date" id="histTo" onchange="renderHistory()">
-    <button class="btn btn-sm" type="button" onclick="document.getElementById('histFrom').value='';document.getElementById('histTo').value='';renderHistory()" style="background:#ffebee;color:#c62828">✕ Clear dates</button>
-    <span id="histCount" style="margin-left:auto;font-size:11px;color:#888"></span>
   </div>
   <div class="tbl-wrap">
     <table>
@@ -555,11 +544,6 @@
       <input type="date" id="rfuDate" onchange="renderFUReport()" title="Follow-up date: from (leave 'To' empty for a single day)">
       <label for="rfuDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
       <input type="date" id="rfuDateTo" onchange="renderFUReport()" title="Follow-up date: to">
-      <select id="rfuMode" onchange="renderFUReport()" title="Which follow-ups to list for the chosen dates">
-        <option value="both">Done + Scheduled</option>
-        <option value="sched">Scheduled (next follow-up / promise date)</option>
-        <option value="done">Follow-up done (history date)</option>
-      </select>
       <button class="btn btn-sm" type="button" onclick="setFUToday()" style="background:#e8eaf6">Today</button>
       <button class="btn btn-sm" type="button" onclick="clearFUDate()" style="background:#ffebee;color:#c62828">✕ Clear</button>
       <select id="rfuSalesman" onchange="renderFUReport()">
@@ -1612,8 +1596,8 @@ function fuScheduleOf(p){
 
 function fuIds(src){
   return src==='o'
-    ? {date:'filterFUDate',to:'filterFUDateTo',mode:'filterFUMode',sm:'filterSalesman',q:'searchParty',chips:'ofuChips',body:'ofuBody',count:'countLabel'}
-    : {date:'rfuDate',to:'rfuDateTo',mode:'rfuMode',sm:'rfuSalesman',q:'rfuSearch',chips:'fuChips',body:'fuRepBody',count:'rfuCount'};
+    ? {date:'filterFUDate',to:'filterFUDateTo',sm:'filterSalesman',q:'searchParty',chips:'ofuChips',body:'ofuBody',count:'countLabel'}
+    : {date:'rfuDate',to:'rfuDateTo',sm:'rfuSalesman',q:'rfuSearch',chips:'fuChips',body:'fuRepBody',count:'rfuCount'};
 }
 function fuRange(src){
   /* From / To follow-up dates (yyyy-mm-dd). Only one filled = that single day. Reversed dates are swapped. */
@@ -1625,6 +1609,7 @@ function fuRange(src){
   return {from:a, to:b, on:!!a};
 }
 function fuRangeText(R){ return R.from===R.to ? fmtDate(R.from) : fmtDate(R.from)+' to '+fmtDate(R.to); }
+var _fuMode='both';   /* both = follow-ups done on the date + follow-ups scheduled (promise date) on the date */
 function fuDoneDates(p){
   /* dates on which a follow-up was actually made: every Follow_Up_History entry of the party + MASTER OUT column J */
   const m={};
@@ -1639,7 +1624,7 @@ function getFURows(R,src){
   const I=fuIds(src);
   const smF=document.getElementById(I.sm).value;
   const qF =document.getElementById(I.q).value.toLowerCase();
-  const mode=(document.getElementById(I.mode)||{}).value||'both';
+  const mode=_fuMode;
   const rows=[];
   const push=(p,kind,date,amt,remark)=>{
     const pays=DB.payByParty[p.party]||[];
@@ -1947,18 +1932,11 @@ function filterByAge(bucket){
 function renderHistory(){
   const smF=document.getElementById('histSalesman').value;
   const qF =document.getElementById('histSearch').value.toLowerCase();
-  let hA=document.getElementById('histFrom').value, hB=document.getElementById('histTo').value;
-  if(!hA && hB) hA=hB;
-  if(!hB) hB=hA;
-  if(hA && hB && hB<hA){ const t=hA; hA=hB; hB=t; }
   const list=DB.followUpHistory.filter(r=>{
     if(smF && r.salesman!==smF) return false;
     if(qF  && !String(r.party).toLowerCase().includes(qF)) return false;
-    if(hA && !(r.followUpDate>=hA)) return false;
-    if(hB && !(r.followUpDate<=hB)) return false;
     return true;
   });
-  document.getElementById('histCount').textContent=list.length+' of '+DB.followUpHistory.length+' follow-ups';
   const tbody=document.getElementById('histBody');
   if(!list.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No follow-up history</td></tr>'; return; }
   tbody.innerHTML=list.map(r=>`<tr>
