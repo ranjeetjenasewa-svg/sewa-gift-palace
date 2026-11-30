@@ -5,280 +5,271 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Christofin Impex — Outstanding Dashboard</title>
 <style>
+  :root{
+    --ink:#16233f; --ink2:#22335a; --gold:#b08d57; --bg:#f4f6f9; --card:#fff; --line:#e3e7ef; --line2:#eef0f5;
+    --txt:#1f2937; --mut:#6b7280; --ok:#1f7a4d; --okbg:#eaf5ef; --warn:#9a6a12; --warnbg:#fbf3e2;
+    --bad:#a63a3a; --badbg:#fbeeee; --info:#2f5d9e; --infobg:#eaf0f8;
+    --r:10px; --sh:0 1px 2px rgba(22,35,63,.05),0 4px 14px rgba(22,35,63,.05);
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;color:#222;font-size:13px}
+  body{font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);font-size:13px;-webkit-font-smoothing:antialiased}
 
   /* ── Navbar ── */
-  .nav{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;padding:10px 18px;
-    display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-  .nav-brand{display:flex;align-items:center;gap:10px}
-  .nav-logo{width:44px;height:44px;border-radius:50%;background:#fff;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-  .nav-title{font-size:16px;font-weight:700;letter-spacing:.5px}
-  .nav-sub{font-size:11px;opacity:.8;margin-top:2px}
+  .nav{background:var(--ink);color:#fff;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;
+    border-bottom:2px solid var(--gold)}
+  .nav-brand{display:flex;align-items:center;gap:12px}
+  .nav-logo{width:42px;height:42px;border-radius:50%;background:#fff;flex:0 0 auto;box-shadow:0 0 0 2px rgba(176,141,87,.7)}
+  .nav-title{font-size:16px;font-weight:700;letter-spacing:.6px}
+  .nav-sub{font-size:11px;opacity:.7;margin-top:2px;letter-spacing:.3px}
   .nav-right{display:flex;align-items:center;gap:10px}
-  .nav-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;
-    padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px;transition:.2s}
-  .nav-btn:hover{background:rgba(255,255,255,.3)}
-  .nav-status{font-size:11px;opacity:.75;background:rgba(255,255,255,.12);
-    padding:3px 10px;border-radius:12px}
+  .nav-btn{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;
+    padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px;transition:.2s}
+  .nav-btn:hover{background:rgba(255,255,255,.12);border-color:var(--gold)}
+  .nav-status{font-size:11px;opacity:.75;background:rgba(255,255,255,.1);padding:3px 10px;border-radius:12px}
 
   /* ── Stats Bar ── */
-  .stats-bar{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;background:#fff;
-    border-bottom:1px solid #e0e0e0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-  .stat-card{flex:0 0 auto;background:#f8f9ff;border:1px solid #e3e6ff;border-radius:8px;
-    padding:8px 14px;text-align:center;min-width:120px;transition:.2s;cursor:default}
-  .stat-card:hover{box-shadow:0 2px 8px rgba(26,35,126,.15);transform:translateY(-1px)}
-  .stat-card.red{border-color:#ffcdd2;background:#fff5f5}
-  .stat-card.green{border-color:#c8e6c9;background:#f1fff1}
-  .stat-card.blue{border-color:#bbdefb;background:#f0f8ff}
-  .stat-card.orange{border-color:#ffe0b2;background:#fffaf0}
-  .stat-label{font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
-  .stat-value{font-size:16px;font-weight:700;color:#1a237e}
-  .stat-card.red .stat-value{color:#c62828}
-  .stat-card.green .stat-value{color:#2e7d32}
-  .stat-card.blue .stat-value{color:#1565c0}
-  .stat-card.orange .stat-value{color:#e65100}
+  .stats-bar{display:flex;gap:10px;padding:14px 22px;overflow-x:auto;background:var(--bg)}
+  .stat-card{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-left:3px solid #c9cfdb;border-radius:var(--r);
+    padding:9px 16px;text-align:left;min-width:128px;box-shadow:var(--sh);transition:.2s;cursor:default}
+  .stat-card:hover{box-shadow:0 6px 18px rgba(22,35,63,.10);transform:translateY(-1px)}
+  .stat-card.red{border-left-color:var(--bad)}
+  .stat-card.green{border-left-color:var(--ok)}
+  .stat-card.blue{border-left-color:var(--info)}
+  .stat-card.orange{border-left-color:var(--gold)}
+  .stat-label{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;font-weight:600}
+  .stat-value{font-size:17px;font-weight:700;color:var(--ink)}
+  .stat-card.red .stat-value{color:var(--bad)}
+  .stat-card.green .stat-value{color:var(--ok)}
+  .stat-card.blue .stat-value{color:var(--info)}
+  .stat-card.orange .stat-value{color:var(--warn)}
 
-  /* ── Tabs ── */
-  .tab-bar{display:flex;background:#1a237e;padding:0 10px;gap:2px;overflow-x:auto}
-  .tab-btn{background:transparent;border:none;color:rgba(255,255,255,.65);padding:10px 16px;
-    cursor:pointer;font-size:12px;font-weight:600;border-bottom:3px solid transparent;
-    white-space:nowrap;transition:.2s}
-  .tab-btn.active{color:#fff;border-bottom-color:#90caf9}
-  .tab-btn:hover:not(.active){color:rgba(255,255,255,.9);background:rgba(255,255,255,.08)}
-  .tab-pane{display:none;padding:12px 14px}
+  /* ── Main tabs ── */
+  .tab-bar{display:flex;background:var(--card);padding:0 18px;gap:4px;overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .tab-btn{background:transparent;border:none;color:var(--mut);padding:13px 18px;cursor:pointer;font-size:13px;font-weight:600;
+    border-bottom:3px solid transparent;white-space:nowrap;transition:.2s}
+  .tab-btn.active{color:var(--ink);border-bottom-color:var(--gold)}
+  .tab-btn:hover:not(.active){color:var(--ink);background:#f6f7fa}
+  .tab-pane{display:none;padding:16px 22px}
   .tab-pane.active{display:block}
 
+  /* ── Category tabs (Outstanding) ── */
+  .cat-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:8px 10px;margin-bottom:12px;box-shadow:var(--sh)}
+  .cat-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+  .cat-tab{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid transparent;color:var(--txt);
+    padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;transition:.15s;white-space:nowrap}
+  .cat-tab:hover:not(.active){background:#f3f5f9;border-color:var(--line)}
+  .cat-tab i{width:8px;height:8px;border-radius:50%;background:#aab2c2;display:inline-block}
+  .cat-tab[data-cat=sched] i{background:var(--gold)}
+  .cat-tab[data-cat=pend] i{background:var(--bad)}
+  .cat-tab[data-cat=done] i{background:var(--info)}
+  .cat-tab[data-cat=paid] i{background:var(--ok)}
+  .cat-tab[data-cat=part] i{background:#c98a2b}
+  .cat-tab b{background:#eef1f6;color:var(--ink);border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;min-width:24px;text-align:center}
+  .cat-tab.active{background:var(--ink);color:#fff;box-shadow:0 2px 8px rgba(22,35,63,.25)}
+  .cat-tab.active b{background:rgba(255,255,255,.18);color:#fff}
+  .cat-export{display:flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid var(--line)}
+  .cat-export span{font-size:11px;color:var(--mut);font-weight:600;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn-xl,.btn-pdf{border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;border:1px solid}
+  .btn-xl{background:var(--okbg);color:var(--ok);border-color:#bfe0cf}
+  .btn-xl:hover{background:var(--ok);color:#fff}
+  .btn-pdf{background:var(--badbg);color:var(--bad);border-color:#ecc9c9}
+  .btn-pdf:hover{background:var(--bad);color:#fff}
+
   /* ── Toolbar ── */
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
-    background:#fff;padding:10px 14px;border-radius:8px;margin-bottom:10px;
-    box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:10px 14px;border-radius:var(--r);
+    margin-bottom:12px;border:1px solid var(--line);box-shadow:var(--sh)}
   .toolbar select,.toolbar input[type=text],.toolbar input[type=date]{
-    padding:6px 10px;border:1px solid #ddd;border-radius:5px;font-size:12px;
-    background:#fafafa;min-width:150px}
-  .toolbar select:focus,.toolbar input:focus{outline:none;border-color:#3f51b5}
+    padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:#fbfcfd;min-width:150px;color:var(--txt)}
+  .toolbar select:focus,.toolbar input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,141,87,.15)}
 
   /* ── Table ── */
-  .tbl-wrap{background:#fff;border-radius:8px;overflow:auto;
-    box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .tbl-wrap{background:var(--card);border-radius:var(--r);overflow:auto;border:1px solid var(--line);box-shadow:var(--sh)}
   table{width:100%;border-collapse:collapse;font-size:12px}
-  thead th{background:#1a237e;color:#fff;padding:8px 10px;text-align:left;
-    white-space:nowrap;position:sticky;top:0;z-index:5}
-  tbody tr{border-bottom:1px solid #f0f0f0;transition:.15s}
-  tbody tr:hover{background:#f5f7ff}
-  tbody td{padding:7px 10px;vertical-align:middle}
-  /* ── Better row visibility: zebra stripes, clearer row lines, stronger hover ── */
-  tbody tr{border-bottom:1px solid #d9dff0}
-  tbody tr:nth-child(even){background:#f1f4fc}
-  tbody tr:hover{background:#dfe6fb}
-  tbody tr.total-row{background:#e3e7f7!important;border-top:2px solid #9fa8da}
-  #outTable td.num{border-left:1px solid #e6eaf6}
-  #outTable td:nth-child(2){font-weight:700;color:#1a237e}
-  #outTable td:nth-child(4){background:rgba(26,35,126,.06);font-weight:700}
-  #fuRepTable td.num,#ofuTable td.num{border-left:1px solid #e6eaf6}
+  thead th{background:#f1f4f9;color:var(--ink);padding:10px 12px;text-align:left;white-space:nowrap;position:sticky;top:0;z-index:5;
+    font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #d9dfeb}
+  tbody tr{border-bottom:1px solid var(--line2);transition:.12s}
+  tbody tr:hover{background:#f7f9fc}
+  tbody td{padding:9px 12px;vertical-align:middle}
+  tbody tr.total-row{background:#f1f4f9!important;border-top:2px solid #d9dfeb}
+  #outTable td:nth-child(2){font-weight:600;color:var(--ink)}
+  #outTable td:nth-child(4){font-weight:700}
   .num{text-align:right;font-variant-numeric:tabular-nums}
-  /* Outstanding table layout */
   #outTable{table-layout:auto}
   #outTable th,#outTable td{white-space:nowrap}
   #outTable td:nth-child(2){white-space:normal;min-width:200px;max-width:280px}
   #outTable td:nth-child(3){min-width:110px}
   #outTable th.num,#outTable td.num{min-width:78px}
-  #outTable thead th:nth-child(1),#outTable thead th:nth-child(13),
-  #outTable td:nth-child(13){text-align:center}
+  #outTable thead th:nth-child(1),#outTable thead th:nth-child(13),#outTable td:nth-child(13){text-align:center}
   #outTable th:nth-child(14),#outTable td:nth-child(14){min-width:190px;width:190px}
+  .nxt{font-size:10px;color:var(--warn);font-weight:600;margin-top:2px}
   .act{display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
-  .act button{flex:0 0 auto;height:26px;display:inline-flex;align-items:center;justify-content:center;
-    white-space:nowrap;line-height:1}
-  .btn-hist{background:#ede7f6;color:#4a148c;padding:3px 9px;border:none;border-radius:4px;
-    cursor:pointer;font-size:11px}
-  .total-row td{font-weight:700;background:#e8eaf6;border-top:2px solid #3f51b5}
-  tr.party-header td{background:#e8eaf6;font-weight:700;cursor:pointer}
-  tr.party-header td:first-child::before{content:'▶ ';font-size:10px;color:#666}
-  tr.party-header.open td:first-child::before{content:'▼ ';color:#1a237e}
-  tr.bill-row{background:#fafbff}
+  .act button{flex:0 0 auto;height:27px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1}
+  .btn-hist{background:#f1f2f6;color:#4b5570;padding:3px 9px;border:1px solid var(--line);border-radius:7px;cursor:pointer;font-size:11px}
+  .btn-hist:hover{background:#e6e9f0}
+  .total-row td{font-weight:700;background:#f1f4f9;border-top:2px solid #d9dfeb}
+  tr.party-header td{background:#f1f4f9;font-weight:700;cursor:pointer}
+  tr.party-header td:first-child::before{content:'▶ ';font-size:10px;color:var(--mut)}
+  tr.party-header.open td:first-child::before{content:'▼ ';color:var(--ink)}
+  tr.bill-row{background:#fafbfd}
   tr.bill-row td{padding:5px 10px;font-size:11px}
 
   /* ── Badges & Pills ── */
-  .badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:600}
-  .b-0-30{background:#e8f5e9;color:#1b5e20}
-  .b-31-60{background:#fff9c4;color:#f57f17}
-  .b-61-90{background:#ffe0b2;color:#bf360c}
-  .b-91{background:#ffcdd2;color:#b71c1c}
+  .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+  .b-0-30{background:var(--okbg);color:var(--ok)}
+  .b-31-60{background:var(--warnbg);color:var(--warn)}
+  .b-61-90{background:#fbeedd;color:#a4561b}
+  .b-91{background:var(--badbg);color:var(--bad)}
   .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
-  .pill-cash{background:#e8f5e9;color:#2e7d32}
-  .pill-cheque{background:#e3f2fd;color:#1565c0}
-  .pill-upi{background:#f3e5f5;color:#6a1b9a}
+  .pill-cash{background:var(--okbg);color:var(--ok)}
+  .pill-cheque{background:var(--infobg);color:var(--info)}
+  .pill-upi{background:#f1ecf7;color:#6d5a8a}
 
   /* ── Buttons ── */
-  .btn{padding:5px 12px;border:none;border-radius:5px;cursor:pointer;
-    font-size:12px;font-weight:600;transition:.2s}
-  .btn:hover{opacity:.85;transform:translateY(-1px)}
-  .btn-primary{background:#1a237e;color:#fff}
-  .btn-success{background:#2e7d32;color:#fff}
-  .btn-warning{background:#e65100;color:#fff}
-  .btn-danger{background:#c62828;color:#fff}
-  .btn-sm{padding:3px 9px;font-size:11px}
-  .btn-pay{background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;padding:3px 9px;
-    border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:600}
-  .btn-fu{background:#1565c0;color:#fff;padding:3px 9px;border:none;
-    border-radius:4px;cursor:pointer;font-size:11px}
-  .btn-wa{background:#25d366;color:#fff;padding:3px 9px;border:none;
-    border-radius:4px;cursor:pointer;font-size:11px}
+  .btn{padding:6px 13px;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;transition:.15s;background:#eef1f6;color:var(--ink)}
+  .btn:hover{filter:brightness(.96)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-success{background:var(--ok);color:#fff}
+  .btn-warning{background:var(--gold);color:#fff}
+  .btn-danger{background:var(--bad);color:#fff}
+  .btn-sm{padding:5px 11px;font-size:11.5px}
+  .btn-pay{background:var(--ok);color:#fff;padding:3px 10px;border:none;border-radius:7px;cursor:pointer;font-size:11px;font-weight:600}
+  .btn-pay:hover{background:#186540}
+  .btn-fu{background:var(--infobg);color:var(--info);padding:3px 10px;border:1px solid #cfdcee;border-radius:7px;cursor:pointer;font-size:11px;font-weight:600}
+  .btn-fu:hover{background:#dce7f5}
+  .btn-wa{background:var(--okbg);color:var(--ok);padding:3px 10px;border:1px solid #cfe6da;border-radius:7px;cursor:pointer;font-size:11px}
+  .btn-wa:hover{background:#d9eee2}
 
   /* ── Modal ── */
-  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
-    z-index:1000;overflow-y:auto;padding:20px}
+  .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;overflow-y:auto;padding:20px}
   .modal-backdrop.show{display:flex;align-items:flex-start;justify-content:center}
-  .modal{background:#fff;border-radius:10px;width:100%;max-width:560px;
-    box-shadow:0 8px 40px rgba(0,0,0,.3);overflow:hidden}
+  .modal{background:#fff;border-radius:14px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(15,23,42,.35);overflow:hidden}
   .modal-pay{max-width:620px}
-  .modal-header{background:linear-gradient(135deg,#1a237e,#283593);color:#fff;
-    padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
-  .modal-header h3{font-size:14px;font-weight:700}
-  .modal-close{background:none;border:none;color:#fff;font-size:20px;
-    cursor:pointer;line-height:1;opacity:.8}
+  .modal-header{background:var(--ink);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold)}
+  .modal-header h3{font-size:14px;font-weight:700;letter-spacing:.3px}
+  .modal-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;opacity:.8}
   .modal-close:hover{opacity:1}
-  .modal-body{padding:16px 18px}
-  .modal-footer{padding:12px 18px;background:#f5f5f5;display:flex;gap:8px;justify-content:flex-end;
-    border-top:1px solid #eee}
+  .modal-body{padding:18px 20px}
+  .modal-footer{padding:12px 20px;background:#f7f8fb;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
 
   /* ── Form elements ── */
-  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
   .form-row.single{grid-template-columns:1fr}
   .form-group{display:flex;flex-direction:column;gap:4px}
-  .form-group label{font-size:11px;font-weight:600;color:#444;text-transform:uppercase;letter-spacing:.4px}
-  .form-group input,.form-group select,.form-group textarea{
-    padding:7px 10px;border:1px solid #ddd;border-radius:5px;font-size:13px;
-    background:#fafafa;transition:.2s}
-  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{
-    outline:none;border-color:#3f51b5;background:#fff}
-  .form-group input[readonly]{background:#f0f0f0;color:#555}
+  .form-group label{font-size:10.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+  .form-group input,.form-group select,.form-group textarea{padding:8px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fbfcfd;transition:.2s}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px rgba(176,141,87,.15)}
+  .form-group input[readonly]{background:#f1f3f7;color:#555}
   .form-group textarea{resize:vertical;min-height:60px}
 
   /* ── Info boxes ── */
-  .info-box{background:#e3f2fd;border-left:4px solid #1565c0;padding:8px 12px;
-    border-radius:4px;font-size:12px;margin-bottom:10px}
-  .info-box.success{background:#e8f5e9;border-color:#2e7d32}
-  .info-box.warning{background:#fff8e1;border-color:#f57f17}
-  .info-box.error{background:#ffebee;border-color:#c62828}
+  .info-box{background:var(--infobg);border-left:3px solid var(--info);padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:10px}
+  .info-box.success{background:var(--okbg);border-color:var(--ok)}
+  .info-box.warning{background:var(--warnbg);border-color:var(--gold)}
+  .info-box.error{background:var(--badbg);border-color:var(--bad)}
 
-  /* ── Follow-up date report (inside dashboard) ── */
+  /* ── Follow-up date report ── */
   .fu-rep{display:none;margin-top:8px}
   .fu-rep.show{display:block}
-  .fu-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
-  .fu-chip{flex:1;min-width:130px;background:#fff;border:1px solid #dfe3f5;border-radius:8px;padding:7px 10px}
-  .fu-chip span{display:block;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.3px}
-  .fu-chip b{font-size:15px;color:#1a237e}
-  .fu-chip.red b{color:#c62828}.fu-chip.grn b{color:#2e7d32}
-  #fuRepTable tr.fu-done td,#ofuTable tr.fu-done td{background:#f6fbf4}
-  #fuRepTable tr.fu-pend td,#ofuTable tr.fu-pend td{background:#fffafa}
-  #fuRepTable tr.fu-done td:first-child,#ofuTable tr.fu-done td:first-child{box-shadow:inset 4px 0 0 #2e7d32}
-  #fuRepTable tr.fu-pend td:first-child,#ofuTable tr.fu-pend td:first-child{box-shadow:inset 4px 0 0 #c62828}
-  /* follow-up highlighting: grey = follow-up already done on an earlier date, amber = upcoming scheduled follow-up */
-  #outTable tr.row-prev td,#fuRepTable tr.fu-prev td,#ofuTable tr.fu-prev td{background:#efefef;color:#666}
-  #outTable tr.row-prev td:first-child,#fuRepTable tr.fu-prev td:first-child,#ofuTable tr.fu-prev td:first-child{box-shadow:inset 4px 0 0 #9e9e9e}
-  #fuRepTable tr.fu-today td,#ofuTable tr.fu-today td{background:#f3f7ff}
-  #fuRepTable tr.fu-today td:first-child,#ofuTable tr.fu-today td:first-child{box-shadow:inset 5px 0 0 #1565c0}
-  #fuRepTable tbody tr:hover td,#ofuTable tbody tr:hover td{filter:brightness(.95)}
-  .fu-legend{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#444;align-items:center}
-  .fu-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25);vertical-align:middle;margin-right:4px}
-  #outTable tr.row-prev:hover td{background:#e3e3e3}
-  #outTable tr.row-up td,#fuRepTable tr.fu-up td,#ofuTable tr.fu-up td{background:#fff8dc}
-  #outTable tr.row-up td:first-child,#fuRepTable tr.fu-up td:first-child,#ofuTable tr.fu-up td:first-child{box-shadow:inset 5px 0 0 #f9a825}
-  #outTable tr.row-up:hover td{background:#fff0b3}
-  #outTable tr.row-paid td,#fuRepTable tr.fu-paid td,#ofuTable tr.fu-paid td{background:#eaf6ea}
-  #outTable tr.row-paid td:first-child,#fuRepTable tr.fu-paid td:first-child,#ofuTable tr.fu-paid td:first-child{box-shadow:inset 4px 0 0 #43a047}
-  #outTable tr.row-paid:hover td{background:#dcefdc}
-  .bulk-tag{display:inline-block;background:#6a1b9a;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px;letter-spacing:.3px;vertical-align:middle}
+  .fu-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .fu-chip{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:9px 13px;box-shadow:var(--sh)}
+  .fu-chip span{display:block;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .fu-chip b{font-size:15px;color:var(--ink)}
+  .fu-chip.red b{color:var(--bad)}.fu-chip.grn b{color:var(--ok)}
+  /* row accents: calm white rows with a thin left bar, only a whisper of tint */
+  #fuRepTable tr.fu-done td:first-child,#ofuTable tr.fu-done td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+  #fuRepTable tr.fu-pend td:first-child,#ofuTable tr.fu-pend td:first-child{box-shadow:inset 3px 0 0 #d9a3a3}
+  #outTable tr.row-prev td,#fuRepTable tr.fu-prev td,#ofuTable tr.fu-prev td{background:#f8f9fb;color:#7a8291}
+  #outTable tr.row-prev td:first-child,#fuRepTable tr.fu-prev td:first-child,#ofuTable tr.fu-prev td:first-child{box-shadow:inset 3px 0 0 #c3c9d4}
+  #fuRepTable tr.fu-today td,#ofuTable tr.fu-today td{background:#f6f9fd}
+  #fuRepTable tr.fu-today td:first-child,#ofuTable tr.fu-today td:first-child{box-shadow:inset 3px 0 0 var(--info)}
+  #fuRepTable tbody tr:hover td,#ofuTable tbody tr:hover td{filter:brightness(.97)}
+  .fu-legend{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11px;color:var(--mut);align-items:center}
+  .fu-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(22,35,63,.15);vertical-align:middle;margin-right:5px}
+  #outTable tr.row-prev:hover td{background:#f1f3f6}
+  #outTable tr.row-up td,#fuRepTable tr.fu-up td,#ofuTable tr.fu-up td{background:#fdfaf2}
+  #outTable tr.row-up td:first-child,#fuRepTable tr.fu-up td:first-child,#ofuTable tr.fu-up td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  #outTable tr.row-up:hover td{background:#faf4e3}
+  #outTable tr.row-paid td,#fuRepTable tr.fu-paid td,#ofuTable tr.fu-paid td{background:#f3faf6}
+  #outTable tr.row-paid td:first-child,#fuRepTable tr.fu-paid td:first-child,#ofuTable tr.fu-paid td:first-child{box-shadow:inset 3px 0 0 var(--ok)}
+  #outTable tr.row-paid:hover td{background:#e9f5ee}
+  .bulk-tag{display:inline-block;background:#e9e4f2;color:#5b4a7d;font-size:9px;font-weight:700;padding:1px 7px;border-radius:8px;margin-right:4px;letter-spacing:.4px;vertical-align:middle}
   /* ── Partial payment ── */
-  .st-badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap}
-  .st-paid{background:#e8f5e9;color:#2e7d32}
-  .st-part{background:#fff3e0;color:#e65100}
-  .st-pend{background:#ffebee;color:#c62828}
-  .pay-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px}
-  .pay-sum div{background:#f5f7ff;border:1px solid #dfe3f5;border-radius:6px;padding:6px 8px;text-align:center}
-  .pay-sum span{display:block;font-size:9px;color:#666;text-transform:uppercase;letter-spacing:.3px}
-  .pay-sum b{font-size:13px;color:#1a237e}
-  .pay-sum .rem b{color:#c62828}
-  .pay-prev{border:1px solid #ddd;border-radius:6px;overflow:hidden;margin-bottom:10px}
-  .pay-prev-h{background:#f5f7ff;padding:5px 10px;font-size:11px;font-weight:700;color:#1a237e;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .st-badge{display:inline-block;padding:2px 8px;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap}
+  .st-paid{background:var(--okbg);color:var(--ok)}
+  .st-part{background:var(--warnbg);color:var(--warn)}
+  .st-pend{background:var(--badbg);color:var(--bad)}
+  .pay-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+  .pay-sum div{background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:7px 9px;text-align:center}
+  .pay-sum span{display:block;font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+  .pay-sum b{font-size:13px;color:var(--ink)}
+  .pay-sum .rem b{color:var(--bad)}
+  .pay-prev{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .pay-prev-h{background:#f7f9fc;padding:6px 11px;font-size:11px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .pay-prev table{width:100%}
   .pay-prev .scr{max-height:130px;overflow:auto}
   /* ── Bill allocation table ── */
-  .bill-alloc-toggle{cursor:pointer;color:#1565c0;font-size:11px;font-weight:600;
-    text-decoration:underline;margin-bottom:6px;display:inline-block}
-  .bill-alloc-wrap{display:none;border:1px solid #ddd;border-radius:6px;overflow:hidden;margin-bottom:10px}
+  .bill-alloc-toggle{cursor:pointer;color:var(--info);font-size:11px;font-weight:600;text-decoration:underline;margin-bottom:6px;display:inline-block}
+  .bill-alloc-wrap{display:none;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
   .bill-alloc-wrap.show{display:block}
   .bill-alloc-wrap table{font-size:11px}
-  .bill-alloc-wrap thead th{background:#3f51b5;padding:5px 8px}
+  .bill-alloc-wrap thead th{background:#f1f4f9;padding:6px 8px}
   .bill-alloc-wrap tbody td{padding:4px 8px}
-  .bill-alloc-wrap input[type=number]{width:90px;padding:3px 6px;border:1px solid #ccc;
-    border-radius:3px;font-size:11px}
+  .bill-alloc-wrap input[type=number]{width:90px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;font-size:11px}
 
   /* ── Reporting sub-tabs ── */
-  .sub-tab-bar{display:flex;gap:4px;margin-bottom:12px;border-bottom:2px solid #e0e0e0;padding-bottom:0}
-  .sub-tab{padding:7px 14px;border:none;background:transparent;cursor:pointer;
-    font-size:12px;font-weight:600;color:#666;border-bottom:3px solid transparent;
-    margin-bottom:-2px;transition:.2s}
-  .sub-tab.active{color:#1a237e;border-bottom-color:#1a237e}
-  .sub-tab:hover:not(.active){color:#3f51b5}
+  .sub-tab-bar{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:0}
+  .sub-tab{padding:8px 16px;border:none;background:transparent;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mut);
+    border-bottom:3px solid transparent;margin-bottom:-1px;transition:.2s}
+  .sub-tab.active{color:var(--ink);border-bottom-color:var(--gold)}
+  .sub-tab:hover:not(.active){color:var(--ink)}
   .sub-pane{display:none}
   .sub-pane.active{display:block}
 
   /* ── Collection summary cards ── */
-  .coll-cards{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  .coll-card{background:#fff;border:1px solid #e0e0e0;border-radius:7px;
-    padding:8px 14px;text-align:center;flex:1;min-width:110px}
-  .coll-card .cc-label{font-size:10px;color:#888;text-transform:uppercase}
-  .coll-card .cc-val{font-size:15px;font-weight:700;color:#1a237e;margin-top:2px}
+  .coll-cards{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .coll-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 15px;text-align:center;flex:1;min-width:110px;box-shadow:var(--sh)}
+  .coll-card .cc-label{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+  .coll-card .cc-val{font-size:15px;font-weight:700;color:var(--ink);margin-top:2px}
 
   /* ── Export panel ── */
-  .export-panel{background:#fff;border-radius:8px;padding:16px;
-    box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:10px}
-  .export-panel h4{font-size:13px;font-weight:700;color:#1a237e;margin-bottom:12px;
-    padding-bottom:6px;border-bottom:1px solid #e0e0e0}
-  .export-actions{display:flex;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid #f0f0f0}
+  .export-panel{background:var(--card);border-radius:var(--r);padding:18px;border:1px solid var(--line);box-shadow:var(--sh);margin-bottom:12px}
+  .export-panel h4{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .export-actions{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line2)}
 
   /* ── Aging summary ── */
-  .aging-row{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-  .aging-chip{background:#fff;border:1px solid #ddd;border-radius:6px;
-    padding:6px 12px;font-size:11px;text-align:center}
-  .aging-chip strong{display:block;font-size:14px}
+  .aging-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .aging-chip{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:7px 14px;font-size:11px;color:var(--mut);text-align:center;cursor:pointer;box-shadow:var(--sh);transition:.15s}
+  .aging-chip:hover{border-color:var(--gold)}
+  .aging-chip strong{display:block;font-size:14px;color:var(--ink)}
 
   /* ── Loading spinner ── */
-  .loading{display:flex;align-items:center;justify-content:center;gap:10px;
-    padding:40px;color:#666;font-size:13px}
-  .spinner{width:24px;height:24px;border:3px solid #e0e0e0;
-    border-top-color:#1a237e;border-radius:50%;animation:spin .7s linear infinite}
+  .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:var(--mut);font-size:13px}
+  .spinner{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* ── Toast ── */
-  #toast{position:fixed;bottom:24px;right:24px;background:#333;color:#fff;
-    padding:10px 18px;border-radius:7px;font-size:13px;z-index:9999;
-    transform:translateY(60px);opacity:0;transition:.3s;pointer-events:none;max-width:320px}
+  #toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;z-index:9999;
+    transform:translateY(60px);opacity:0;transition:.3s;pointer-events:none;max-width:340px;box-shadow:0 8px 24px rgba(15,23,42,.3)}
   #toast.show{transform:translateY(0);opacity:1}
-  #toast.ok{background:#2e7d32}
-  #toast.err{background:#c62828}
-  #toast.warn{background:#e65100}
+  #toast.ok{background:var(--ok)}
+  #toast.err{background:var(--bad)}
+  #toast.warn{background:#a4761f}
 
   /* ── Misc ── */
-  .empty{text-align:center;padding:30px;color:#999;font-style:italic}
+  .empty{text-align:center;padding:34px;color:#9aa1ae;font-style:italic}
   .text-right{text-align:right}
   .text-center{text-align:center}
   .bold{font-weight:700}
-  .sep{border:none;border-top:1px solid #eee;margin:12px 0}
-  .collected-tag{font-size:10px;color:#2e7d32;font-weight:600;background:#e8f5e9;
-    padding:1px 5px;border-radius:3px;margin-left:4px}
+  .sep{border:none;border-top:1px solid var(--line2);margin:12px 0}
+  .collected-tag{font-size:10px;color:var(--ok);font-weight:600;background:var(--okbg);padding:1px 6px;border-radius:4px;margin-left:4px}
 
   /* ── Live sync indicator ── */
-  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;
-    background:#69f0ae;margin-right:4px;animation:pulse 2s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(105,240,174,.6)}
-    50%{opacity:.7;box-shadow:0 0 0 4px rgba(105,240,174,0)}}
-  .live-dot.syncing{background:#ffd54f;animation:spin .7s linear infinite}
-  .live-dot.error{background:#ef5350;animation:none}
-  #syncInfo{font-size:11px;opacity:.75;background:rgba(255,255,255,.12);
-    padding:3px 10px;border-radius:12px;display:flex;align-items:center;gap:4px}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fd39b;margin-right:4px;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(95,211,155,.6)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(95,211,155,0)}}
+  .live-dot.syncing{background:#e6c070;animation:spin .7s linear infinite}
+  .live-dot.error{background:#e57373;animation:none}
+  #syncInfo{font-size:11px;opacity:.85;background:rgba(255,255,255,.1);padding:4px 11px;border-radius:12px;display:flex;align-items:center;gap:4px}
   #syncCountdown{font-variant-numeric:tabular-nums}
 </style>
 </head>
@@ -308,7 +299,7 @@
 
 <!-- ══ V31 DIAGNOSTIC BANNER ═══════════════════════════════════════ -->
 <!-- Green = server rendered OK. JS updates it; hides itself on full success. -->
-<div id="_v30d" style="background:#1b5e20;color:#e8f5e9;font:11px/26px monospace;padding:0 14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+<div id="_v30d" style="background:#14563a;color:#eaf5ef;font:11px/26px monospace;padding:0 14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
   V32: ⏳ JS loading…
 </div>
 
@@ -357,6 +348,22 @@
 ════════════════════════════════════════════════════════════════════ -->
 <div class="tab-pane active" id="tab-outstanding">
 
+  <div class="cat-bar" id="catBar">
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" data-cat="all" onclick="setCat('all')"><i></i>All Parties <b id="cnt-all">0</b></button>
+      <button class="cat-tab" data-cat="sched" onclick="setCat('sched')"><i></i>Scheduled Follow-ups <b id="cnt-sched">0</b></button>
+      <button class="cat-tab" data-cat="pend" onclick="setCat('pend')"><i></i>Pending Follow-ups <b id="cnt-pend">0</b></button>
+      <button class="cat-tab" data-cat="done" onclick="setCat('done')"><i></i>Follow-up Done <b id="cnt-done">0</b></button>
+      <button class="cat-tab" data-cat="paid" onclick="setCat('paid')"><i></i>Fully Paid <b id="cnt-paid">0</b></button>
+      <button class="cat-tab" data-cat="part" onclick="setCat('part')"><i></i>Partially Paid <b id="cnt-part">0</b></button>
+    </div>
+    <div class="cat-export">
+      <span id="catExpLabel">All Parties</span>
+      <button class="btn-xl" type="button" onclick="exportCat('xlsx')" title="Download this tab as an Excel file">⬇ Excel</button>
+      <button class="btn-pdf" type="button" onclick="exportCat('pdf')" title="Print / save this tab as PDF">🖨 PDF</button>
+    </div>
+  </div>
+
   <!-- Toolbar -->
   <div class="toolbar">
     <select id="filterSalesman" onchange="renderOutstanding()">
@@ -379,15 +386,15 @@
       <option value="paid">Fully Paid</option>
       <option value="nofu">No follow-up yet (0)</option>
     </select>
-    <label for="filterFUDate" style="font-size:11px;font-weight:700;color:#1a237e;margin-left:6px">📅 Follow-up From</label>
+    <label for="filterFUDate" style="font-size:11px;font-weight:700;color:#16233f;margin-left:6px">📅 Follow-up From</label>
     <input type="date" id="filterFUDate" onchange="renderOutstanding()" title="Follow-up date: from (leave 'To' empty for a single day)">
-    <label for="filterFUDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
+    <label for="filterFUDateTo" style="font-size:11px;font-weight:700;color:#16233f">To</label>
     <input type="date" id="filterFUDateTo" onchange="renderOutstanding()" title="Follow-up date: to">
-    <button class="btn btn-sm" type="button" onclick="setOFUToday()" style="background:#e8eaf6">Today</button>
-    <button class="btn btn-sm" type="button" id="fuDateClear" onclick="clearOFUDate()" style="display:none;background:#ffebee;color:#c62828">✕ Clear</button>
+    <button class="btn btn-sm" type="button" onclick="setOFUToday()" style="background:#eef1f7">Today</button>
+    <button class="btn btn-sm" type="button" id="fuDateClear" onclick="clearOFUDate()" style="display:none;background:#fbeeee;color:#a63a3a">✕ Clear</button>
     <span id="countLabel" style="margin-left:auto;font-size:11px;color:#888"></span>
-    <button class="btn btn-sm" type="button" onclick="openBulkFU('o')" style="background:#6a1b9a;color:#fff" title="Change follow-up date of many parties at once">🔁 Bulk Follow-up Date</button>
-    <button class="btn btn-sm" type="button" onclick="exportOutstandingPDF()" style="background:#e65100;color:#fff" title="Print / save the current view as PDF">🖨️ PDF</button>
+    <button class="btn btn-sm" type="button" onclick="openBulkFU('o')" style="background:#6d5a8a;color:#fff" title="Change follow-up date of many parties at once">🔁 Bulk Follow-up Date</button>
+    <button class="btn btn-sm" type="button" onclick="exportOutstandingPDF()" style="background:#b4691f;color:#fff" title="Print / save the current view as PDF">🖨️ PDF</button>
   </div>
 
   <!-- Follow-up date report (shown only when a follow-up date is selected) -->
@@ -557,20 +564,20 @@
   <!-- Sub-tab: Follow-up Report (by follow-up / promised payment date) -->
   <div class="sub-pane" id="sub-rpt-followup">
     <div class="toolbar">
-      <label for="rfuDate" style="font-size:11px;font-weight:700;color:#1a237e">📅 Follow-up From</label>
+      <label for="rfuDate" style="font-size:11px;font-weight:700;color:#16233f">📅 Follow-up From</label>
       <input type="date" id="rfuDate" onchange="renderFUReport()" title="Follow-up date: from (leave 'To' empty for a single day)">
-      <label for="rfuDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
+      <label for="rfuDateTo" style="font-size:11px;font-weight:700;color:#16233f">To</label>
       <input type="date" id="rfuDateTo" onchange="renderFUReport()" title="Follow-up date: to">
-      <button class="btn btn-sm" type="button" onclick="setFUToday()" style="background:#e8eaf6">Today</button>
-      <button class="btn btn-sm" type="button" onclick="clearFUDate()" style="background:#ffebee;color:#c62828">✕ Clear</button>
+      <button class="btn btn-sm" type="button" onclick="setFUToday()" style="background:#eef1f7">Today</button>
+      <button class="btn btn-sm" type="button" onclick="clearFUDate()" style="background:#fbeeee;color:#a63a3a">✕ Clear</button>
       <select id="rfuSalesman" onchange="renderFUReport()">
         <option value="">All Salesmen</option>
       </select>
       <input type="text" id="rfuSearch" placeholder="🔍 Search party…" oninput="renderFUReport()">
       <span id="rfuCount" style="margin-left:auto;font-size:11px;color:#888"></span>
-      <button class="btn btn-sm" type="button" onclick="openBulkFU('r')" style="background:#6a1b9a;color:#fff" title="Change follow-up date of many parties at once">🔁 Bulk Follow-up Date</button>
+      <button class="btn btn-sm" type="button" onclick="openBulkFU('r')" style="background:#6d5a8a;color:#fff" title="Change follow-up date of many parties at once">🔁 Bulk Follow-up Date</button>
       <button class="btn btn-success btn-sm" type="button" onclick="exportFU('csv')">⬇️ Excel (CSV)</button>
-      <button class="btn btn-sm" type="button" onclick="exportFU('pdf')" style="background:#e65100;color:#fff">🖨️ Print / PDF</button>
+      <button class="btn btn-sm" type="button" onclick="exportFU('pdf')" style="background:#b4691f;color:#fff">🖨️ Print / PDF</button>
     </div>
     <div class="fu-chips" id="fuChips"></div>
     <div class="tbl-wrap">
@@ -821,19 +828,19 @@
       <button class="modal-close" onclick="closeModal('bulkModal')">✕</button>
     </div>
     <div class="modal-body">
-      <div style="background:#f3e5f5;border:1px solid #ce93d8;border-radius:8px;padding:8px 10px;margin-bottom:10px">
-        <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 1 - Choose parties by their CURRENT next follow-up (promise) date</div>
+      <div style="background:#f1ecf7;border:1px solid #c7b8dd;border-radius:8px;padding:8px 10px;margin-bottom:10px">
+        <div style="font-size:11px;font-weight:700;color:#6d5a8a;margin-bottom:6px">STEP 1 - Choose parties by their CURRENT next follow-up (promise) date</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label for="bk-from" style="font-size:11px;font-weight:700">From</label>
           <input id="bk-from" type="date" onchange="bulkFilterDates()">
           <label for="bk-to" style="font-size:11px;font-weight:700">To</label>
           <input id="bk-to" type="date" onchange="bulkFilterDates()">
           <select id="bk-sm" onchange="bulkFilter()"><option value="">All Salesmen</option></select>
-          <button class="btn btn-sm" type="button" onclick="bulkFilterToday()" style="background:#e8eaf6">Today</button>
-          <button class="btn btn-sm" type="button" onclick="bulkFilterNone()" style="background:#fff3e0;color:#e65100;font-weight:700" title="Parties with 0 follow-ups">🆕 No follow-up yet (0)</button>
+          <button class="btn btn-sm" type="button" onclick="bulkFilterToday()" style="background:#eef1f7">Today</button>
+          <button class="btn btn-sm" type="button" onclick="bulkFilterNone()" style="background:#fbf3e2;color:#b4691f;font-weight:700" title="Parties with 0 follow-ups">🆕 No follow-up yet (0)</button>
         </div>
       </div>
-      <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 2 - Set the new follow-up date</div>
+      <div style="font-size:11px;font-weight:700;color:#6d5a8a;margin-bottom:6px">STEP 2 - Set the new follow-up date</div>
       <div class="form-row">
         <div class="form-group">
           <label>Update method</label>
@@ -870,7 +877,7 @@
       <label style="display:flex;gap:6px;align-items:center;font-size:12px;margin:2px 0 8px">
         <input type="checkbox" id="bk-count"> Also add +1 to COUNT OF FOLLOW UP
       </label>
-      <div style="font-size:12px;font-weight:700;color:#1a237e;margin-bottom:4px" id="bk-info"></div>
+      <div style="font-size:12px;font-weight:700;color:#16233f;margin-bottom:4px" id="bk-info"></div>
       <div class="tbl-wrap" style="max-height:300px;overflow:auto">
         <table>
           <thead><tr>
@@ -980,7 +987,7 @@
           <tbody id="histModalBody"></tbody>
         </table>
       </div>
-      <div style="padding:8px 12px;background:#f5f7ff;font-weight:700;font-size:12px;color:#1a237e;border-top:1px solid #dfe3f5">💳 Payment History</div>
+      <div style="padding:8px 12px;background:#f6f8fb;font-weight:700;font-size:12px;color:#16233f;border-top:1px solid #e3e7ef">💳 Payment History</div>
       <div class="tbl-wrap" style="max-height:220px">
         <table>
           <thead><tr><th>Date</th><th>Mode</th><th class="num">Received</th><th class="num">Total Collected</th><th class="num">Pending</th><th>Details</th><th>Staff</th></tr></thead>
@@ -1060,11 +1067,11 @@
         <div class="form-group">
           <label>Amount Received (₹) *</label>
           <input id="pay-amount" type="number" min="0" step="0.01" placeholder="Enter amount received" oninput="updateBillAutoFill()"
-                 style="font-size:16px;font-weight:700;border:2px solid #2e7d32">
+                 style="font-size:16px;font-weight:700;border:2px solid #1f7a4d">
         </div>
         <div class="form-group">
           <label>Remaining Pending (auto)</label>
-          <input id="pay-remInline" type="text" readonly value="—" style="font-size:16px;font-weight:700;color:#c62828">
+          <input id="pay-remInline" type="text" readonly value="—" style="font-size:16px;font-weight:700;color:#a63a3a">
         </div>
       </div>
 
@@ -1106,7 +1113,7 @@
       <!-- Bill allocation -->
       <span class="bill-alloc-toggle" onclick="toggleBillAlloc()">📋 Bill Allocation (optional)</span>
       <div class="bill-alloc-wrap" id="billAllocWrap">
-        <div style="display:flex;gap:8px;padding:7px 10px;background:#f5f7ff;border-bottom:1px solid #e0e0e0">
+        <div style="display:flex;gap:8px;padding:7px 10px;background:#f6f8fb;border-bottom:1px solid #e0e0e0">
           <button class="btn btn-primary btn-sm" onclick="autoAllocBills()">⚡ Auto-fill Oldest First</button>
           <button class="btn btn-sm" style="background:#eee" onclick="clearBillAlloc()">✕ Clear</button>
           <span id="allocRemaining" style="font-size:11px;color:#555;align-self:center;margin-left:auto"></span>
@@ -1159,7 +1166,7 @@
 window.onerror = function(msg, src, line, col, err) {
   var diag = document.getElementById('_v30d');
   if(diag) {
-    diag.style.background = '#b71c1c';
+    diag.style.background = '#8f2d2d';
     diag.style.display    = 'block';
     diag.textContent = 'JS ERROR (line ' + line + '): ' + msg;
   }
@@ -1168,7 +1175,7 @@ window.onerror = function(msg, src, line, col, err) {
 window.addEventListener('unhandledrejection', function(e) {
   var diag = document.getElementById('_v30d');
   if(diag) {
-    diag.style.background = '#b71c1c';
+    diag.style.background = '#8f2d2d';
     diag.style.display    = 'block';
     diag.textContent = 'PROMISE ERROR: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason));
   }
@@ -1380,7 +1387,7 @@ function showLoadError(msg){
   // Strip HTML tags for the toast (plain text only)
   var plain = msg.replace(/<[^>]+>/g,'').substring(0,120);
   document.getElementById('outBody').innerHTML =
-    `<tr><td colspan="14" style="padding:28px 24px;text-align:center;color:#c62828;line-height:1.7">
+    `<tr><td colspan="14" style="padding:28px 24px;text-align:center;color:#a63a3a;line-height:1.7">
       ${msg}<br><br>
       <button class="btn btn-primary btn-sm" onclick="loadData(false)">🔄 Retry Data</button>
     </td></tr>`;
@@ -1407,7 +1414,7 @@ function loadData(silent){
   if(typeof google==='undefined' || !google.script || !google.script.run){
     if(!silent){
       document.getElementById('outBody').innerHTML=
-        '<tr><td colspan="14" style="color:#c0392b;padding:24px;text-align:center;font-size:14px;line-height:1.6">'+
+        '<tr><td colspan="14" style="color:#a63a3a;padding:24px;text-align:center;font-size:14px;line-height:1.6">'+
         '<b>⚠️ Cannot reach server</b><br>'+
         'Apps Script → Deploy → Manage Deployments → copy the web app URL<br>'+
         '<span style="font-size:12px;color:#555">Editor preview mode does not support google.script.run</span>'+
@@ -1472,6 +1479,7 @@ function loadData(silent){
         .withSuccessHandler(function(rawHist){
           try { DB.followUpHistory = JSON.parse(rawHist); } catch(e){ DB.followUpHistory=[]; }
           try { renderHistory(); } catch(e){}
+          try { renderOutstanding(); } catch(e){}
         })
         .withFailureHandler(function(){ /* keep previous history */ })
         .getFullHistory();
@@ -1593,7 +1601,7 @@ function updatePaySummary(){
   const el=document.getElementById('ps-status');
   el.textContent=s; el.className='st-badge '+statusClass(s);
   const over=document.getElementById('ps-today');
-  over.style.color = today>(p.closing-prev)+0.001 ? '#c62828' : '';
+  over.style.color = today>(p.closing-prev)+0.001 ? '#a63a3a' : '';
 }
 function remarkHtml(t){
   /* remarks starting with [BULK] were scheduled in bulk (not by a real call): show a purple BULK tag */
@@ -1674,6 +1682,7 @@ function getFURows(R,src){
   DB.parties.forEach(p=>{
     if(smF && p.salesman!==smF) return;
     if(qF && !p.party.toLowerCase().includes(qF) && !String(p.salesmanArea||'').toLowerCase().includes(qF)) return;
+    if(src==='o' && !catMatch(p)) return;
     if(mode!=='done'){
       const s=fuScheduleOf(p);
       if(s.date && s.date>=R.from && s.date<=R.to) push(p,'sched',s.date,s.amt,s.remark);
@@ -1717,7 +1726,7 @@ function renderFUReport(src){
     '<div class="fu-chip"><span>Promised Amount</span><b>'+inr(T.prom)+'</b></div>'+
     '<div class="fu-chip grn"><span>Collected on follow-up date</span><b>'+inr(T.got)+' · '+T.done+' done</b></div>'+
     '<div class="fu-chip red"><span>Still Pending (parties)</span><b>'+inr(T.rem)+' · '+nParties+' parties</b></div>'+
-    '<div class="fu-legend"><span><i style="background:#efefef"></i>Follow-up done earlier</span><span><i style="background:#fff8dc"></i>Upcoming scheduled</span><span><i style="background:#eaf6ea"></i>Fully Received (balance 0)</span></div>';
+    '<div class="fu-legend"><span><i style="background:#f1f2f4"></i>Follow-up done earlier</span><span><i style="background:#fdfaf2"></i>Upcoming scheduled</span><span><i style="background:#f3faf6"></i>Fully Received (balance 0)</span></div>';
 
   const ag=v=>(v>0?inr(v):'—');
   if(!rows.length){
@@ -1726,14 +1735,14 @@ function renderFUReport(src){
     let html=rows.map(r=>{
       const p=r.p;
       const badge = r.paid
-        ? '<span class="st-badge st-paid">Fully Received</span><div style="font-size:10px;color:#2e7d32">Balance ₹0</div>'
+        ? '<span class="st-badge st-paid">Fully Received</span><div style="font-size:10px;color:#1f7a4d">Balance ₹0</div>'
         : r.done
         ? '<span class="st-badge st-paid">Collected</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+'</div>':'')
         : '<span class="st-badge st-pend">Pending</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+' so far</div>':'');
       const tdy=todayISO();
       const hl = (r.kind==='sched' && r.s.date>=tdy) ? ' fu-up' : (r.kind==='done' ? (r.s.date<tdy ? ' fu-prev' : (r.s.date===tdy ? ' fu-today' : '')) : '');
       return '<tr class="'+(r.done?'fu-done':'fu-pend')+hl+(r.paid?' fu-paid':'')+'">'+
-        '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'<div style="font-size:10px;font-weight:700;color:'+(r.kind==='done'?'#1565c0':'#6a1b9a')+'">'+(r.kind==='done'?'Follow-up done':'Scheduled')+'</div></td>'+
+        '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'<div style="font-size:10px;font-weight:700;color:'+(r.kind==='done'?'#2f5d9e':'#6d5a8a')+'">'+(r.kind==='done'?'Follow-up done':'Scheduled')+'</div></td>'+
         '<td><strong>'+p.party+'</strong></td>'+
         '<td style="font-size:11px">'+(p.salesman||'')+(p.salesmanArea&&p.salesmanArea!==p.salesman?'<div style="color:#888">'+p.salesmanArea+'</div>':'')+'</td>'+
         '<td class="num bold">'+inr(p.closing)+'</td>'+
@@ -1741,7 +1750,7 @@ function renderFUReport(src){
         '<td class="num">'+ag(p.d91_120)+'</td><td class="num">'+ag(p.d121_150)+'</td><td class="num">'+ag(p.d151plus)+'</td>'+
         '<td class="num">'+(r.s.amt>0?inr(r.s.amt):'—')+'</td>'+
         '<td class="num">'+(r.prev>0?inr(r.prev):'—')+'</td>'+
-        '<td class="num bold" style="color:'+(r.rem>0?'#c62828':'#2e7d32')+'">'+inr(r.rem)+'</td>'+
+        '<td class="num bold" style="color:'+(r.rem>0?'#a63a3a':'#1f7a4d')+'">'+inr(r.rem)+'</td>'+
         '<td>'+badge+'</td>'+
         '<td style="font-size:11px;max-width:160px">'+(remarkHtml(r.s.remark)||'—')+'</td>'+
         '<td><div class="act">'+
@@ -1756,7 +1765,7 @@ function renderFUReport(src){
       '<td class="num bold">'+inr(T.a1)+'</td><td class="num bold">'+inr(T.a2)+'</td><td class="num bold">'+inr(T.a3)+'</td>'+
       '<td class="num bold">'+inr(T.a4)+'</td><td class="num bold">'+inr(T.a5)+'</td><td class="num bold">'+inr(T.a6)+'</td>'+
       '<td class="num bold">'+inr(T.prom)+'</td><td class="num bold">'+inr(T.prev)+'</td>'+
-      '<td class="num bold" style="color:#c62828">'+inr(T.rem)+'</td><td colspan="3"></td></tr>';
+      '<td class="num bold" style="color:#a63a3a">'+inr(T.rem)+'</td><td colspan="3"></td></tr>';
     tb.innerHTML=html;
   }
   document.getElementById(I.count).textContent=nParties+' pending'+(nPaid?' · '+nPaid+' fully received':'')+' · '+fuRangeText(R);
@@ -1818,12 +1827,12 @@ function exportFU(format,src){
       : '';
     const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Follow-up Report - Christofin Impex</title><style>'+
       '@page{size:A4 landscape;margin:1cm}body{font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#000}'+
-      'h2{margin:0;color:#1a237e}p{margin:2px 0 8px;color:#555}table{width:100%;border-collapse:collapse}'+
-      'th{background:#1a237e;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
-      'tr:nth-child(even) td{background:#f7f7f7}.tot td{background:#e8eaf6!important;font-weight:700;border-top:2px solid #9fa8da}'+
-      '.paidh{margin:16px 0 4px;color:#2e7d32;font-size:10pt}.paidt th{background:#2e7d32}.paidt td{background:#eaf6ea!important}'+
+      'h2{margin:0;color:#16233f}p{margin:2px 0 8px;color:#555}table{width:100%;border-collapse:collapse}'+
+      'th{background:#16233f;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
+      'tr:nth-child(even) td{background:#f6f7f9}.tot td{background:#eef1f7!important;font-weight:700;border-top:2px solid #c5cbdb}'+
+      '.paidh{margin:16px 0 4px;color:#1f7a4d;font-size:10pt}.paidt th{background:#1f7a4d}.paidt td{background:#f3faf6!important}'+
       'thead{display:table-header-group}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>'+
-      '<h2>Christofin Impex</h2><p><b>Follow-up Report</b> &nbsp;|&nbsp; Follow-up Date: '+dmyD+(t.sm?' &nbsp;|&nbsp; Salesman: '+esc(t.sm):'')+' &nbsp;|&nbsp; Generated: '+nowText()+'</p>'+
+      '<h2>Christofin Impex</h2><p><b>'+(typeof _cat!=='undefined'&&src==='o'&&_cat!=='all'?esc(CAT_META[_cat].label)+' - ':'')+'Follow-up Report</b> &nbsp;|&nbsp; Follow-up Date: '+dmyD+(t.sm?' &nbsp;|&nbsp; Salesman: '+esc(t.sm):'')+' &nbsp;|&nbsp; Generated: '+nowText()+'</p>'+
       '<table>'+thead+'<tbody>'+trs+totRow+'</tbody></table>'+paidSec+'</body></html>';
     const win=window.open('','_blank');
     if(!win){ toast('Allow pop-ups to print the report','warn'); return; }
@@ -1854,20 +1863,21 @@ function exportOutstandingPDF(){
   const f=[];
   const sm=document.getElementById('filterSalesman').value, ag=document.getElementById('filterAging').value, pd=document.getElementById('filterPaid');
   const q=document.getElementById('searchParty').value.trim();
+  if(_cat!=='all') f.push('Category: '+CAT_META[_cat].label);
   if(sm) f.push('Salesman: '+sm);
   if(ag) f.push('Ageing: '+ag+' days');
   if(pd.value) f.push('Status: '+pd.options[pd.selectedIndex].text);
   if(q) f.push('Search: '+q);
   const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Outstanding Report - Christofin Impex</title><style>'+
     '@page{size:A4 landscape;margin:1cm}body{font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#000}'+
-    'h2{margin:0;color:#1a237e}p{margin:2px 0 8px;color:#555}table{width:100%;border-collapse:collapse}'+
-    'th{background:#1a237e;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
-    'td.n{text-align:right}td.c{text-align:center}tr:nth-child(even) td{background:#f7f7f7}'+
-    '.tot td{background:#e8eaf6!important;font-weight:700;border-top:2px solid #9fa8da}'+
-    '.paidh{margin:16px 0 4px;color:#2e7d32;font-size:10pt}.paidt th{background:#2e7d32}.paidt td{background:#eaf6ea!important}'+
+    'h2{margin:0;color:#16233f}p{margin:2px 0 8px;color:#555}table{width:100%;border-collapse:collapse}'+
+    'th{background:#16233f;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
+    'td.n{text-align:right}td.c{text-align:center}tr:nth-child(even) td{background:#f6f7f9}'+
+    '.tot td{background:#eef1f7!important;font-weight:700;border-top:2px solid #c5cbdb}'+
+    '.paidh{margin:16px 0 4px;color:#1f7a4d;font-size:10pt}.paidt th{background:#1f7a4d}.paidt td{background:#f3faf6!important}'+
     'thead{display:table-header-group}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>'+
-    '<h2>Christofin Impex</h2><p><b>Outstanding Payment Report</b> &nbsp;|&nbsp; '+(f.length?esc(f.join('  |  '))+' &nbsp;|&nbsp; ':'All parties &nbsp;|&nbsp; ')+'Generated: '+nowText()+'</p>'+
-    '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+trs+totRow+'</tbody></table>'+paidSec+'</body></html>';
+    '<h2>Christofin Impex</h2><p><b>'+(_cat==='all'?'Outstanding Payment Report':esc(CAT_META[_cat].label)+' Report')+'</b> &nbsp;|&nbsp; '+(f.length?esc(f.join('  |  '))+' &nbsp;|&nbsp; ':'All parties &nbsp;|&nbsp; ')+'Generated: '+nowText()+'</p>'+
+    (list.length?'<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+trs+totRow+'</tbody></table>':'')+paidSec+'</body></html>';
   const win=window.open('','_blank');
   if(!win){ toast('Allow pop-ups to print the report','warn'); return; }
   win.document.write(html); win.document.close();
@@ -1882,7 +1892,168 @@ var _outList=[];
 function setOFUToday(){ document.getElementById('filterFUDate').value=todayISO(); document.getElementById('filterFUDateTo').value=''; renderOutstanding(); }
 function clearOFUDate(){ document.getElementById('filterFUDate').value=''; document.getElementById('filterFUDateTo').value=''; renderOutstanding(); }
 
+/* ═══════════ Category tabs (Outstanding): Scheduled / Pending / Follow-up Done / Fully Paid / Partially Paid ═══════════ */
+var _cat='all';
+var CAT_META={all:{label:'All Parties',file:'All_Parties'},sched:{label:'Scheduled Follow-ups',file:'Scheduled_Follow_ups'},
+  pend:{label:'Pending Follow-ups',file:'Pending_Follow_ups'},done:{label:'Follow-up Done',file:'Follow_up_Done'},
+  paid:{label:'Fully Paid',file:'Fully_Paid'},part:{label:'Partially Paid',file:'Partially_Paid'}};
+function lastDoneDate(p){ const k=Object.keys(fuDoneDates(p)).sort(); return k.length?k[k.length-1]:''; }
+function catMatch(p,c){
+  c=c||_cat;
+  if(c==='all') return true;
+  if(c==='paid') return isFullyReceived(p);
+  if(isFullyReceived(p) && c!=='done') return false;
+  if(c==='part') return getCollected(p)>0 && getNetPending(p)>0.001;
+  if(c==='done') return !!lastDoneDate(p);
+  const nx=fuScheduleOf(p).date, up=!!nx && nx>=todayISO();
+  if(c==='sched') return up;
+  if(c==='pend') return getNetPending(p)>0.001 && !up;
+  return true;
+}
+function updateCatCounts(){
+  const n={all:0,sched:0,pend:0,done:0,paid:0,part:0};
+  (DB.parties||[]).forEach(p=>{ n.all++; ['sched','pend','done','paid','part'].forEach(c=>{ if(catMatch(p,c)) n[c]++; }); });
+  Object.keys(n).forEach(c=>{ const e=document.getElementById('cnt-'+c); if(e) e.textContent=n[c]; });
+  document.querySelectorAll('#catTabs .cat-tab').forEach(b=>b.classList.toggle('active',b.getAttribute('data-cat')===_cat));
+  const l=document.getElementById('catExpLabel'); if(l) l.textContent=CAT_META[_cat].label;
+}
+function setCat(c){
+  _cat=CAT_META[c]?c:'all';
+  const pf=document.getElementById('filterPaid'); if(pf) pf.value='';
+  renderOutstanding();
+}
+
+/* ── minimal .xlsx writer (no external library): stored zip + SpreadsheetML ── */
+var _crcT=null;
+function crc32(u8){
+  if(!_crcT){ _crcT=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); _crcT[n]=c>>>0; } }
+  let c=0xFFFFFFFF; for(let i=0;i<u8.length;i++) c=_crcT[(c^u8[i])&255]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function zipStore(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  const w16=(a,v)=>{a.push(v&255,(v>>8)&255);}, w32=(a,v)=>{a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255);};
+  files.forEach(f=>{
+    const nm=enc.encode(f.name), data=enc.encode(f.data), crc=crc32(data), h=[];
+    w32(h,0x04034b50); w16(h,20); w16(h,0x0800); w16(h,0); w16(h,0); w16(h,0x21); w32(h,crc); w32(h,data.length); w32(h,data.length); w16(h,nm.length); w16(h,0);
+    parts.push(new Uint8Array(h),nm,data);
+    const c=[]; w32(c,0x02014b50); w16(c,20); w16(c,20); w16(c,0x0800); w16(c,0); w16(c,0); w16(c,0x21); w32(c,crc); w32(c,data.length); w32(c,data.length);
+    w16(c,nm.length); w16(c,0); w16(c,0); w16(c,0); w16(c,0); w32(c,0); w32(c,off); cen.push(new Uint8Array(c),nm);
+    off+=h.length+nm.length+data.length;
+  });
+  let cs=0; cen.forEach(x=>cs+=x.length);
+  const e=[]; w32(e,0x06054b50); w16(e,0); w16(e,0); w16(e,files.length); w16(e,files.length); w32(e,cs); w32(e,off); w16(e,0);
+  return new Blob(parts.concat(cen,[new Uint8Array(e)]),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsxBlob(sheetName,rows,types,widths){
+  /* rows: array of arrays; types[i] in title|head|norm|total|sec|paid|blank */
+  const HS='http:'+'/'+'/schemas.openxmlformats.org/';
+  const esc=v=>String(v).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
+  const col=n=>{ let s=''; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; };
+  const SX={title:[2,2],head:[1,1],norm:[0,3],total:[4,8],sec:[5,5],paid:[6,7]};
+  let sd='';
+  rows.forEach((r,i)=>{
+    const t=types[i]||'norm', st=SX[t]||SX.norm; let cs='';
+    r.forEach((v,c)=>{
+      if(v===''||v===null||v===undefined) { if(t==='head'||t==='total'||t==='paid') cs+='<c r="'+col(c)+(i+1)+'" s="'+st[0]+'"/>'; return; }
+      const ref=col(c)+(i+1);
+      if(typeof v==='number') cs+='<c r="'+ref+'" s="'+st[1]+'"><v>'+v+'</v></c>';
+      else cs+='<c r="'+ref+'" s="'+st[0]+'" t="inlineStr"><is><t xml:space="preserve">'+esc(v)+'</t></is></c>';
+    });
+    sd+='<row r="'+(i+1)+'">'+cs+'</row>';
+  });
+  const cols='<cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
+  const sheet='<worksheet xmlns="'+HS+'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'+cols+'<sheetData>'+sd+'</sheetData></worksheet>';
+  const styles='<styleSheet xmlns="'+HS+'spreadsheetml/2006/main">'+
+    '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0;[Red]-#,##0;&quot;-&quot;"/></numFmts>'+
+    '<fonts count="5"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="14"/><color rgb="FF16233F"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FF16233F"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="11"/><color rgb="FF1F7A4D"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF16233F"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F4F9"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF3FAF6"/></patternFill></fill></fills>'+
+    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFE3E7EF"/></bottom><diagonal/></border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="9">'+
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'+
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'+
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>'+
+    '<xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+    '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>'+
+    '<xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>'+
+    '<xf numFmtId="164" fontId="3" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>'+
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  /* total row uses the number format too: style 4 above is text; patch numeric total cells to bold-number via xf 4 (fine for ₹ totals) */
+  const wb='<workbook xmlns="'+HS+'spreadsheetml/2006/main" xmlns:r="'+HS+'officeDocument/2006/relationships"><sheets><sheet name="'+esc(sheetName).slice(0,31)+'" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const ct='<Types xmlns="'+HS.replace('schemas.openxmlformats.org/','schemas.openxmlformats.org/package/2006/content-types')+'">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const PK=HS+'package/2006/relationships';
+  const rels='<Relationships xmlns="'+PK+'"><Relationship Id="rId1" Type="'+HS+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const wrels='<Relationships xmlns="'+PK+'"><Relationship Id="rId1" Type="'+HS+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+    '<Relationship Id="rId2" Type="'+HS+'officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  return zipStore([{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},{name:'xl/workbook.xml',data:wb},
+    {name:'xl/_rels/workbook.xml.rels',data:wrels},{name:'xl/styles.xml',data:styles},{name:'xl/worksheets/sheet1.xml',data:sheet}]);
+}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function catExportData(){
+  /* rows for the active tab in the table's column order, plus Next Follow-up / Status / Received / Balance */
+  const list=_outList||[];
+  const head=['#','Party Account','Salesman / Area','Closing Amt','( 0 - 30 ) Days','( 31 - 60 ) Days','( 61 - 90 ) Days','( 91 - 120 ) Days','( 121 - 150 ) Days','(>= 151 ) Days',
+    'Remark','Follow-Up Date','FU#','Next Follow-up','Payment Status','Received','Balance'];
+  const num=v=>Number(v)||0;
+  const mk=(p,i)=>[i+1,p.party,p.salesmanArea||p.salesman||'',num(p.closing),num(p.d0_30),num(p.d31_60),num(p.d61_90),num(p.d91_120),num(p.d121_150),num(p.d151plus),
+    String(p.remark||'').replace(/^\[BULK\]\s*/,'[BULK] '),fmtDate(p.followUpDate)||'',num(p.followUpCount),fmtDate(fuScheduleOf(p).date)||'',
+    isFullyReceived(p)?'Fully Received':(getCollected(p)>0?'Partially Paid':'Pending'),num(getCollected(p)),num(getNetPending(p))];
+  const pend=list.filter(p=>!isFullyReceived(p)).map(mk), paid=list.filter(p=>isFullyReceived(p)).map((p,i)=>mk(p,i));
+  return {head:head,pend:pend,paid:paid};
+}
+function exportCat(format){
+  const meta=CAT_META[_cat], fuOn=fuRange('o').on;
+  if(format==='pdf'){ exportOutstandingPDF(); return; }
+  const stamp=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+  const rows=[], types=[];
+  const add=(r,t)=>{ rows.push(r); types.push(t); };
+  let widths;
+  if(fuOn){
+    const t=fuExportTable('o'); if(!t) return;
+    add(['Christofin Impex - '+meta.label],'title'); add(['Follow-up Date: '+t.D+(t.sm?'  |  Salesman: '+t.sm:'')+'  |  Generated: '+nowText()],'norm'); add([],'blank');
+    add(t.head,'head'); t.body.forEach(r=>add(r,'norm')); add(t.tot,'total');
+    if(t.paidBody.length){ add([],'blank'); add(['All Payments Fully Received ('+t.nPaid+' parties)'],'sec'); add(t.head,'head'); t.paidBody.forEach(r=>add(r,'paid')); }
+    widths=t.head.map((h,i)=>i===1?34:(i===15?30:(i===0?24:14)));
+  } else {
+    const d=catExportData();
+    if(!d.pend.length && !d.paid.length){ toast('No parties in '+meta.label+' to export','warn'); return; }
+    const sm=document.getElementById('filterSalesman').value, q=document.getElementById('searchParty').value.trim();
+    add(['Christofin Impex - '+meta.label],'title');
+    add(['Generated: '+nowText()+(sm?'  |  Salesman: '+sm:'')+(q?'  |  Search: '+q:'')],'norm'); add([],'blank');
+    if(d.pend.length){
+      add(d.head,'head'); d.pend.forEach(r=>add(r,'norm'));
+      const tot=d.head.map(()=>''); tot[1]='TOTAL ('+d.pend.length+' pending parties)';
+      for(let c=3;c<=9;c++) tot[c]=d.pend.reduce((a,r)=>a+r[c],0);
+      tot[15]=d.pend.reduce((a,r)=>a+r[15],0); tot[16]=d.pend.reduce((a,r)=>a+r[16],0);
+      add(tot,'total');
+    }
+    if(d.paid.length){
+      if(d.pend.length) add([],'blank');
+      add(['All Payments Fully Received ('+d.paid.length+' parties)'],'sec'); add(d.head,'head'); d.paid.forEach(r=>add(r,'paid'));
+    }
+    widths=[5,34,22,13,12,12,12,12,12,12,28,14,6,14,15,12,12];
+  }
+  downloadBlob(xlsxBlob(meta.label,rows,types,widths),'Christofin_'+meta.file+'_'+stamp+'.xlsx');
+  toast(meta.label+' Excel downloaded ✓');
+}
+
 function renderOutstanding(){
+  updateCatCounts();
   const fuOn=fuRange('o').on;
   document.getElementById('fuDateClear').style.display = fuOn ? '' : 'none';
   document.getElementById('fuReport').classList.toggle('show',fuOn);
@@ -1905,6 +2076,7 @@ function renderOutstanding(){
     if(paidF==='pending'  && getNetPending(p)<=0) return false;
     if(paidF==='paid' && payStatus(p)!=='Paid') return false;
     if(paidF==='nofu' && hasFollowUp(p)) return false;
+    if(!catMatch(p)) return false;
     if(paidF==='partial'){
       const col=getCollected(p);
       if(col<=0 || getNetPending(p)<=0) return false;
@@ -1913,6 +2085,8 @@ function renderOutstanding(){
     return true;
   });
 
+  if(_cat==='sched'){ const k={}; list.forEach(p=>{k[p.party]=fuScheduleOf(p).date;}); list.sort((a,b)=>String(k[a.party]).localeCompare(String(k[b.party]))); }
+  if(_cat==='done'){ const k={}; list.forEach(p=>{k[p.party]=lastDoneDate(p);}); list.sort((a,b)=>String(k[b.party]).localeCompare(String(k[a.party]))); }
   _outList=list;
   // Build aging chips (6 buckets from new format)
   const agTotals={'0-30':0,'31-60':0,'61-90':0,'91-120':0,'121-150':0,'151+':0};
@@ -1944,10 +2118,10 @@ function renderOutstanding(){
     totalClose+=p.closing; totalCol+=col;
 
     // Aging bucket color helpers
-    const c61  = p.d61_90  >0 ? 'color:#e67e22'                : '';
-    const c91  = p.d91_120 >0 ? 'color:#e74c3c'                : '';
-    const c121 = p.d121_150>0 ? 'color:#c0392b;font-weight:700': '';
-    const c151 = p.d151plus>0 ? 'color:#7b241c;font-weight:700': '';
+    const c61  = p.d61_90  >0 ? 'color:#b4691f'                : '';
+    const c91  = p.d91_120 >0 ? 'color:#c65a4a'                : '';
+    const c121 = p.d121_150>0 ? 'color:#a63a3a;font-weight:700': '';
+    const c151 = p.d151plus>0 ? 'color:#7a2b2b;font-weight:700': '';
 
     const rowCls=isFullyReceived(p)?'row-paid':fuRowClass(p), nextFU=fuScheduleOf(p).date;
     html += `<tr class="${rowCls}"${nextFU?` title="Next follow-up: ${fmtDate(nextFU)}"`:''}>
@@ -1962,7 +2136,7 @@ function renderOutstanding(){
       <td class="num" style="${c121}">${p.d121_150>0?inr(p.d121_150):'—'}</td>
       <td class="num" style="${c151}">${p.d151plus>0?inr(p.d151plus):'—'}</td>
       <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.remark||''}">${remarkHtml(p.remark)||'—'}</td>
-      <td style="font-size:11px;white-space:nowrap">${fmtDate(p.followUpDate)||'—'}</td>
+      <td style="font-size:11px;white-space:nowrap">${fmtDate(p.followUpDate)||'—'}${(nextFU&&!isFullyReceived(p))?(nextFU>=todayISO()?'<div class="nxt">Next: '+fmtDate(nextFU)+'</div>':'<div class="nxt" style="color:#8a93a3;font-weight:500">Was due: '+fmtDate(nextFU)+'</div>'):''}</td>
       <td class="text-center">${p.followUpCount||0}</td>
       <td><div class="act">
         <button class="btn-pay" onclick="openPayModal('${pid(p.party)}')">💳 Pay</button>
@@ -1977,7 +2151,7 @@ function renderOutstanding(){
     <td></td>
     <td class="bold">GRAND TOTAL (${list.length} parties)</td>
     <td></td>
-    <td class="num bold" style="color:#c62828">${inr(totalClose)}</td>
+    <td class="num bold" style="color:#a63a3a">${inr(totalClose)}</td>
     <td colspan="10"></td>
   </tr>`;
 
@@ -2190,7 +2364,7 @@ function bulkRender(){
     '<tr><td><input type="checkbox" class="bk-chk" data-i="'+i+'" checked onchange="bulkRefresh()"></td>'+
     '<td><strong>'+it.p.party+'</strong></td><td style="font-size:11px">'+(it.p.salesman||'')+'</td>'+
     '<td class="num">'+inr(getNetPending(it.p))+'</td>'+
-    '<td>'+(fmtDate(it.cur)||'—')+'</td><td class="bk-new" style="font-weight:700;color:#6a1b9a"></td></tr>').join('');
+    '<td>'+(fmtDate(it.cur)||'—')+'</td><td class="bk-new" style="font-weight:700;color:#6d5a8a"></td></tr>').join('');
   bulkRefresh();
 }
 function bulkChecked(){ return Array.from(document.querySelectorAll('#bk-body .bk-chk')).map(c=>c.checked); }
@@ -2517,8 +2691,8 @@ function renderPendingReport(){
       <td>${p.party}</td>
       <td>${p.salesman}</td>
       <td class="num">${inr(p.closing)}</td>
-      <td class="num" style="color:#2e7d32">${col>0?inr(col):'—'}</td>
-      <td class="num bold" style="color:#c62828">${inr(net)}</td>
+      <td class="num" style="color:#1f7a4d">${col>0?inr(col):'—'}</td>
+      <td class="num bold" style="color:#a63a3a">${inr(net)}</td>
       <td>${fmtDate(p.followUpDate)||'—'}</td>
       <td class="text-center">${p.followUpCount||0}</td>
     </tr>`;
@@ -2526,8 +2700,8 @@ function renderPendingReport(){
   html+=`<tr class="total-row">
     <td class="bold">TOTAL (${list.length})</td><td></td>
     <td class="num">${inr(totOut)}</td>
-    <td class="num" style="color:#2e7d32">${inr(totCol)}</td>
-    <td class="num bold" style="color:#c62828">${inr(totNet)}</td>
+    <td class="num" style="color:#1f7a4d">${inr(totCol)}</td>
+    <td class="num bold" style="color:#a63a3a">${inr(totNet)}</td>
     <td colspan="2"></td>
   </tr>`;
   tbody.innerHTML=html;
@@ -2572,7 +2746,7 @@ function loadCollectionReport(){
         <td><span class="pill pill-${p.mode.toLowerCase()}">${p.mode}</span></td>
         <td style="font-size:11px;color:#666">${p.modeDetail||'—'}</td>
         <td class="num bold">${inr(p.amount)}</td>
-        <td class="num" style="color:#c62828">${inr(p.remaining)}</td>
+        <td class="num" style="color:#a63a3a">${inr(p.remaining)}</td>
         <td>${p.staffName||''}</td>
       </tr>`).join('');
     })
@@ -2655,16 +2829,16 @@ function buildPartyBreakdown(){
       <td>${p.party}</td>
       <td>${p.salesman}</td>
       <td class="num">${inr(p.closing)}</td>
-      <td class="num" style="color:#2e7d32">${col>0?inr(col):'—'}</td>
-      <td class="num bold" style="color:${net>0?'#c62828':'#2e7d32'}">${inr(net)}</td>
+      <td class="num" style="color:#1f7a4d">${col>0?inr(col):'—'}</td>
+      <td class="num bold" style="color:${net>0?'#a63a3a':'#1f7a4d'}">${inr(net)}</td>
       <td class="text-center">${pays.length}</td>
     </tr>`;
   });
   html+=`<tr class="total-row">
     <td class="bold">TOTAL</td><td></td>
     <td class="num">${inr(totOut)}</td>
-    <td class="num" style="color:#2e7d32">${inr(totCol)}</td>
-    <td class="num bold" style="color:#c62828">${inr(totNet)}</td>
+    <td class="num" style="color:#1f7a4d">${inr(totCol)}</td>
+    <td class="num bold" style="color:#a63a3a">${inr(totNet)}</td>
     <td></td>
   </tr>`;
   tbody.innerHTML=html;
@@ -2732,7 +2906,7 @@ function syncFullData(){
 function flashSyncBar(){
   const bar=document.getElementById('statsBar');
   bar.style.transition='background .3s';
-  bar.style.background='#e8f5e9';
+  bar.style.background='#eaf5ef';
   setTimeout(()=>bar.style.background='',1200);
 }
 
