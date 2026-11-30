@@ -1586,12 +1586,12 @@ function setFUToday(){ _rfuTouched=true; document.getElementById('rfuDate').valu
 function clearFUDate(){ _rfuTouched=true; document.getElementById('rfuDate').value=''; document.getElementById('rfuDateTo').value=''; renderFUReport(); }
 
 function fuScheduleOf(p){
-  /* date this party's payment follow-up is scheduled for: latest follow-up's promised date,
-     otherwise the payment date / follow-up date typed in MASTER OUT */
+  /* Follow-up date = MASTER OUT column J (FOLLOW UP DATE) only.
+     Promised amount comes from the latest follow-up history entry, but only when that entry's date is the same as J. */
   const h=(DB.followUpHistory||[]).find(r=>r.party===p.party);
-  if(h && h.promisedDate) return {date:h.promisedDate, amt:Number(h.promisedAmount)||0, remark:h.remark||p.remark||''};
-  if(h) return {date:p.paymentDate||'', amt:0, remark:h.remark||p.remark||''};
-  return {date:p.paymentDate||p.followUpDate||'', amt:0, remark:p.remark||''};
+  const d=p.followUpDate||'';
+  const amt=(h && d && h.promisedDate===d) ? (Number(h.promisedAmount)||0) : 0;
+  return {date:d, amt:amt, remark:p.remark||(h&&h.remark)||''};
 }
 
 function fuIds(src){
@@ -2049,7 +2049,7 @@ function addDaysISO(iso,n){
 }
 function openBulkFU(src){
   src=(src==='o')?'o':'r';
-  _bulkAll=DB.parties.map(p=>({p:p, cur:fuScheduleOf(p).date||p.followUpDate||''}));
+  _bulkAll=DB.parties.map(p=>({p:p, cur:p.followUpDate||''}));
   const R=fuRange(src), I=fuIds(src);
   document.getElementById('bk-from').value=R.on?R.from:'';
   document.getElementById('bk-to').value=(R.on&&R.to!==R.from)?R.to:'';
