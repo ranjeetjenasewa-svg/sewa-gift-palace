@@ -170,17 +170,25 @@
   .fu-chip span{display:block;font-size:10px;color:#666;text-transform:uppercase;letter-spacing:.3px}
   .fu-chip b{font-size:15px;color:#1a237e}
   .fu-chip.red b{color:#c62828}.fu-chip.grn b{color:#2e7d32}
-  #fuRepTable tr.fu-done td,#ofuTable tr.fu-done td{background:#f1f8e9}
+  #fuRepTable tr.fu-done td,#ofuTable tr.fu-done td{background:#f6fbf4}
   #fuRepTable tr.fu-pend td,#ofuTable tr.fu-pend td{background:#fffafa}
   #fuRepTable tr.fu-done td:first-child,#ofuTable tr.fu-done td:first-child{box-shadow:inset 4px 0 0 #2e7d32}
   #fuRepTable tr.fu-pend td:first-child,#ofuTable tr.fu-pend td:first-child{box-shadow:inset 4px 0 0 #c62828}
   /* follow-up highlighting: grey = follow-up already done on an earlier date, amber = upcoming scheduled follow-up */
-  #outTable tr.row-prev td,#fuRepTable tr.fu-prev td,#ofuTable tr.fu-prev td{background:#e3e3e3;color:#666}
+  #outTable tr.row-prev td,#fuRepTable tr.fu-prev td,#ofuTable tr.fu-prev td{background:#efefef;color:#666}
   #outTable tr.row-prev td:first-child,#fuRepTable tr.fu-prev td:first-child,#ofuTable tr.fu-prev td:first-child{box-shadow:inset 4px 0 0 #9e9e9e}
-  #outTable tr.row-prev:hover td{background:#d3d3d3}
-  #outTable tr.row-up td,#fuRepTable tr.fu-up td,#ofuTable tr.fu-up td{background:#fff1b8}
+  #fuRepTable tr.fu-today td,#ofuTable tr.fu-today td{background:#f3f7ff}
+  #fuRepTable tr.fu-today td:first-child,#ofuTable tr.fu-today td:first-child{box-shadow:inset 5px 0 0 #1565c0}
+  #fuRepTable tbody tr:hover td,#ofuTable tbody tr:hover td{filter:brightness(.95)}
+  .fu-legend{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:#444;align-items:center}
+  .fu-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25);vertical-align:middle;margin-right:4px}
+  #outTable tr.row-prev:hover td{background:#e3e3e3}
+  #outTable tr.row-up td,#fuRepTable tr.fu-up td,#ofuTable tr.fu-up td{background:#fff8dc}
   #outTable tr.row-up td:first-child,#fuRepTable tr.fu-up td:first-child,#ofuTable tr.fu-up td:first-child{box-shadow:inset 5px 0 0 #f9a825}
-  #outTable tr.row-up:hover td{background:#ffe58a}
+  #outTable tr.row-up:hover td{background:#fff0b3}
+  #outTable tr.row-paid td,#fuRepTable tr.fu-paid td,#ofuTable tr.fu-paid td{background:#eaf6ea}
+  #outTable tr.row-paid td:first-child,#fuRepTable tr.fu-paid td:first-child,#ofuTable tr.fu-paid td:first-child{box-shadow:inset 4px 0 0 #43a047}
+  #outTable tr.row-paid:hover td{background:#dcefdc}
   .bulk-tag{display:inline-block;background:#6a1b9a;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px;letter-spacing:.3px;vertical-align:middle}
   /* ── Partial payment ── */
   .st-badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap}
@@ -1560,7 +1568,7 @@ function statusLine(p){
   const col=getCollected(p);
   if(col<=0) return '';
   const s=payStatus(p);
-  return '<div style="margin-top:2px"><span class="st-badge '+statusClass(s)+'">'+s+'</span> '+
+  return '<div style="margin-top:2px"><span class="st-badge '+statusClass(s)+'">'+(s==='Paid'?'Fully Received':s)+'</span> '+
     '<span style="font-size:10px;color:#666">Recd '+inr(col)+' · Bal '+inr(getNetPending(p))+'</span></div>';
 }
 function payRowsFor(party){
@@ -1593,6 +1601,7 @@ function remarkHtml(t){
   if(/^\[BULK\]/.test(x)) return '<span class="bulk-tag" title="Follow-up date scheduled in bulk">BULK</span>'+(x.replace(/^\[BULK\]\s*/,''));
   return x;
 }
+function isFullyReceived(p){ return getCollected(p)>0 && getNetPending(p)<=0.001; }
 function hasFollowUp(p){
   /* "0 follow-ups" = no follow-up done (COUNT OF FOLLOW UP = 0, FOLLOW UP DATE empty) AND no follow-up date
      scheduled yet (PROMISE DATE empty). Once a party is scheduled (e.g. by bulk update) it leaves this list. */
@@ -1660,7 +1669,7 @@ function getFURows(R,src){
     pays.forEach(x=>{ if(x.paymentDate<date) prev+=x.amount; else if(x.paymentDate===date) onDay+=x.amount; });
     const rem=getNetPending(p);
     const done = rem<=0 || (amt>0 ? onDay>=amt : onDay>0);
-    rows.push({p:p, kind:kind, s:{date:date,amt:amt,remark:remark}, prev:prev, onDay:onDay, rem:rem, done:done});
+    rows.push({p:p, kind:kind, s:{date:date,amt:amt,remark:remark}, prev:prev, onDay:onDay, rem:rem, done:done, paid:(rem<=0.001)});
   };
   DB.parties.forEach(p=>{
     if(smF && p.salesman!==smF) return;
@@ -1693,17 +1702,22 @@ function renderFUReport(src){
   const rows=getFURows(R,src);
 
   const T={out:0,a1:0,a2:0,a3:0,a4:0,a5:0,a6:0,prom:0,prev:0,rem:0,got:0,done:0};
-  const seenP={}; let nDone=0, nSched=0;
-  rows.forEach(r=>{ const p=r.p; if(!seenP[p.party]){ seenP[p.party]=1; T.out+=p.closing; T.a1+=p.d0_30; T.a2+=p.d31_60; T.a3+=p.d61_90; T.a4+=p.d91_120; T.a5+=p.d121_150; T.a6+=p.d151plus; T.rem+=r.rem; }
-    T.prom+=r.s.amt; T.prev+=r.prev; T.got+=r.onDay; if(r.done) T.done++; if(r.kind==='done') nDone++; else nSched++; });
-  const nParties=Object.keys(seenP).length;
+  /* fully received parties (balance 0) stay in the list but are NOT counted in the pending totals */
+  const seenP={}, seenPaid={}; let nDone=0, nSched=0;
+  rows.forEach(r=>{ const p=r.p;
+    T.got+=r.onDay;
+    if(r.paid){ seenPaid[p.party]=1; return; }
+    if(!seenP[p.party]){ seenP[p.party]=1; T.out+=p.closing; T.a1+=p.d0_30; T.a2+=p.d31_60; T.a3+=p.d61_90; T.a4+=p.d91_120; T.a5+=p.d121_150; T.a6+=p.d151plus; T.rem+=r.rem; }
+    T.prom+=r.s.amt; T.prev+=r.prev; if(r.done) T.done++; if(r.kind==='done') nDone++; else nSched++; });
+  const nParties=Object.keys(seenP).length, nPaid=Object.keys(seenPaid).length;
 
   document.getElementById(I.chips).innerHTML=
-    '<div class="fu-chip"><span>Follow-ups: '+fuRangeText(R)+'</span><b>'+nParties+' parties</b><span style="text-transform:none">'+nSched+' scheduled · '+nDone+' follow-up done</span></div>'+
+    '<div class="fu-chip"><span>Pending follow-ups: '+fuRangeText(R)+'</span><b>'+nParties+' parties</b><span style="text-transform:none">'+nSched+' scheduled · '+nDone+' follow-up done'+(nPaid?' · '+nPaid+' fully received (not counted)':'')+'</span></div>'+
     '<div class="fu-chip"><span>Total Outstanding</span><b>'+inr(T.out)+'</b></div>'+
     '<div class="fu-chip"><span>Promised Amount</span><b>'+inr(T.prom)+'</b></div>'+
     '<div class="fu-chip grn"><span>Collected on follow-up date</span><b>'+inr(T.got)+' · '+T.done+' done</b></div>'+
-    '<div class="fu-chip red"><span>Still Pending (parties)</span><b>'+inr(T.rem)+' · '+nParties+' parties</b></div>';
+    '<div class="fu-chip red"><span>Still Pending (parties)</span><b>'+inr(T.rem)+' · '+nParties+' parties</b></div>'+
+    '<div class="fu-legend"><span><i style="background:#efefef"></i>Follow-up done earlier</span><span><i style="background:#fff8dc"></i>Upcoming scheduled</span><span><i style="background:#eaf6ea"></i>Fully Received (balance 0)</span></div>';
 
   const ag=v=>(v>0?inr(v):'—');
   if(!rows.length){
@@ -1711,11 +1725,14 @@ function renderFUReport(src){
   } else {
     let html=rows.map(r=>{
       const p=r.p;
-      const badge = r.done
+      const badge = r.paid
+        ? '<span class="st-badge st-paid">Fully Received</span><div style="font-size:10px;color:#2e7d32">Balance ₹0</div>'
+        : r.done
         ? '<span class="st-badge st-paid">Collected</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+'</div>':'')
         : '<span class="st-badge st-pend">Pending</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+' so far</div>':'');
-      const hl = (r.kind==='sched' && r.s.date>=todayISO()) ? ' fu-up' : ((r.kind==='done' && r.s.date<todayISO()) ? ' fu-prev' : '');
-      return '<tr class="'+(r.done?'fu-done':'fu-pend')+hl+'">'+
+      const tdy=todayISO();
+      const hl = (r.kind==='sched' && r.s.date>=tdy) ? ' fu-up' : (r.kind==='done' ? (r.s.date<tdy ? ' fu-prev' : (r.s.date===tdy ? ' fu-today' : '')) : '');
+      return '<tr class="'+(r.done?'fu-done':'fu-pend')+hl+(r.paid?' fu-paid':'')+'">'+
         '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'<div style="font-size:10px;font-weight:700;color:'+(r.kind==='done'?'#1565c0':'#6a1b9a')+'">'+(r.kind==='done'?'Follow-up done':'Scheduled')+'</div></td>'+
         '<td><strong>'+p.party+'</strong></td>'+
         '<td style="font-size:11px">'+(p.salesman||'')+(p.salesmanArea&&p.salesmanArea!==p.salesman?'<div style="color:#888">'+p.salesmanArea+'</div>':'')+'</td>'+
@@ -1734,7 +1751,7 @@ function renderFUReport(src){
           '<button class="btn-hist" onclick="openHistModal(\''+pid(p.party)+'\')" title="Follow-up &amp; payment history">🕐</button>'+
         '</div></td></tr>';
     }).join('');
-    html+='<tr class="total-row"><td></td><td class="bold">TOTAL ('+nParties+' parties)</td><td></td>'+
+    html+='<tr class="total-row"><td></td><td class="bold">TOTAL ('+nParties+' pending parties)</td><td></td>'+
       '<td class="num bold">'+inr(T.out)+'</td>'+
       '<td class="num bold">'+inr(T.a1)+'</td><td class="num bold">'+inr(T.a2)+'</td><td class="num bold">'+inr(T.a3)+'</td>'+
       '<td class="num bold">'+inr(T.a4)+'</td><td class="num bold">'+inr(T.a5)+'</td><td class="num bold">'+inr(T.a6)+'</td>'+
@@ -1742,7 +1759,7 @@ function renderFUReport(src){
       '<td class="num bold" style="color:#c62828">'+inr(T.rem)+'</td><td colspan="3"></td></tr>';
     tb.innerHTML=html;
   }
-  document.getElementById(I.count).textContent=nParties+' parties · '+fuRangeText(R);
+  document.getElementById(I.count).textContent=nParties+' pending'+(nPaid?' · '+nPaid+' fully received':'')+' · '+fuRangeText(R);
 }
 
 /* ── Export of the follow-up report (Excel/CSV and Print/PDF): same columns, ageing included ── */
@@ -1755,11 +1772,15 @@ function fuExportTable(src){
   const head=['Follow-up Date','Party Name','Salesman','Total Outstanding','( 0 - 30 ) Days','( 31 - 60 ) Days','( 61 - 90 ) Days',
     '( 91 - 120 ) Days','( 121 - 150 ) Days','(>= 151 ) Days','Promised Amount','Previous Collection','Remaining Pending','Payment Status','Collected On Date','Remark'];
   const num=v=>Number(v)||0;
-  const body=rows.map(r=>{ const p=r.p;
+  const mk=r=>{ const p=r.p;
     return [fmtDate(r.s.date)+(r.kind==='done'?' (Follow-up done)':' (Scheduled)'),p.party,p.salesmanArea||p.salesman,num(p.closing),num(p.d0_30),num(p.d31_60),num(p.d61_90),num(p.d91_120),num(p.d121_150),num(p.d151plus),
-      num(r.s.amt),num(r.prev),num(r.rem),r.done?'Collected':'Pending',num(r.onDay),r.s.remark||''];});
+      num(r.s.amt),num(r.prev),num(r.rem),r.paid?'Fully Received':(r.done?'Collected':'Pending'),num(r.onDay),r.s.remark||''];};
+  /* parties with balance 0 go to a separate "All Payments Fully Received" section and are not counted as pending */
+  const body=rows.filter(r=>!r.paid).map(mk);
+  const paidBody=rows.filter(r=>r.paid).map(mk);
   const uniq=Array.from(new Set(body.map(r=>r[1]))).length;
-  const tot=['TOTAL ('+uniq+' parties)','',''];
+  const uniqPaid=Array.from(new Set(paidBody.map(r=>r[1]))).length;
+  const tot=['TOTAL ('+uniq+' pending parties)','',''];
   const once={}; const first=body.map(r=>{ if(once[r[1]]) return false; once[r[1]]=1; return true; });
   for(let c=3;c<=14;c++){
     if(c===13){ tot.push(''); continue; }
@@ -1767,16 +1788,18 @@ function fuExportTable(src){
     tot.push(body.reduce((a,r,i)=>a+((perParty&&!first[i])?0:r[c]),0));
   }
   tot.push('');
-  return {D:fuRangeText(R), R:R, head:head, body:body, tot:tot, sm:document.getElementById(I.sm).value};
+  return {D:fuRangeText(R), R:R, head:head, body:body, paidBody:paidBody, nPaid:uniqPaid, tot:tot, sm:document.getElementById(I.sm).value};
 }
 
 function exportFU(format,src){
   src=(src==='o')?'o':'r';
   const t=fuExportTable(src); if(!t) return;
   const dmyD=t.D;
+  const PAID_TITLE='All Payments Fully Received';
   if(format==='csv'){
     const q=v=>{ const s=String(v); return /[",\n]/.test(s)?'"'+s.split('"').join('""')+'"':s; };
-    const lines=[['Christofin Impex - Follow-up Report'],['Follow-up Date: '+dmyD+(t.sm?'  |  Salesman: '+t.sm:'')],[],t.head].concat(t.body).concat([t.tot]);
+    let lines=[['Christofin Impex - Follow-up Report'],['Follow-up Date: '+dmyD+(t.sm?'  |  Salesman: '+t.sm:'')],[],t.head].concat(t.body).concat([t.tot]);
+    if(t.paidBody.length){ lines=lines.concat([[],[PAID_TITLE+' ('+t.nPaid+' parties)'],t.head],t.paidBody); }
     const csv='﻿'+lines.map(r=>r.map(q).join(',')).join('\r\n');
     const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
     const url=URL.createObjectURL(blob);
@@ -1789,14 +1812,19 @@ function exportFU(format,src){
     const cell=(v,c)=>'<td'+(c>=3&&c!==13&&c!==15?' style="text-align:right"':'')+'>'+(typeof v==='number'?(v>0?inr(v):'—'):esc(v))+'</td>';
     const trs=t.body.map(r=>'<tr>'+r.map((v,c)=>cell(v,c)).join('')+'</tr>').join('');
     const totRow='<tr class="tot">'+t.tot.map((v,c)=>c===0?'<td>'+esc(v)+'</td>':cell(v,c)).join('')+'</tr>';
+    const thead='<thead><tr>'+t.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead>';
+    const paidSec = t.paidBody.length
+      ? '<h3 class="paidh">'+PAID_TITLE+' ('+t.nPaid+' parties)</h3><table class="paidt">'+thead+'<tbody>'+t.paidBody.map(r=>'<tr>'+r.map((v,c)=>cell(v,c)).join('')+'</tr>').join('')+'</tbody></table>'
+      : '';
     const html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Follow-up Report - Christofin Impex</title><style>'+
       '@page{size:A4 landscape;margin:1cm}body{font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#000}'+
       'h2{margin:0;color:#1a237e}p{margin:2px 0 8px;color:#555}table{width:100%;border-collapse:collapse}'+
       'th{background:#1a237e;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
       'tr:nth-child(even) td{background:#f7f7f7}.tot td{background:#e8eaf6!important;font-weight:700;border-top:2px solid #9fa8da}'+
+      '.paidh{margin:16px 0 4px;color:#2e7d32;font-size:10pt}.paidt th{background:#2e7d32}.paidt td{background:#eaf6ea!important}'+
       'thead{display:table-header-group}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>'+
       '<h2>Christofin Impex</h2><p><b>Follow-up Report</b> &nbsp;|&nbsp; Follow-up Date: '+dmyD+(t.sm?' &nbsp;|&nbsp; Salesman: '+esc(t.sm):'')+' &nbsp;|&nbsp; Generated: '+nowText()+'</p>'+
-      '<table><thead><tr>'+t.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+trs+totRow+'</tbody></table></body></html>';
+      '<table>'+thead+'<tbody>'+trs+totRow+'</tbody></table>'+paidSec+'</body></html>';
     const win=window.open('','_blank');
     if(!win){ toast('Allow pop-ups to print the report','warn'); return; }
     win.document.write(html); win.document.close();
@@ -1805,20 +1833,24 @@ function exportFU(format,src){
 }
 function exportOutstandingPDF(){
   if(fuRange('o').on){ exportFU('pdf','o'); return; }
-  const list=_outList||[];
-  if(!list.length){ toast('No parties to export','warn'); return; }
+  const all=_outList||[];
+  if(!all.length){ toast('No parties to export','warn'); return; }
+  const list=all.filter(p=>!isFullyReceived(p));
+  const paidList=all.filter(p=>isFullyReceived(p));
   const esc=s=>String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;');
   const head=['#','Party Account','Salesman / Area','Closing Amt','( 0 - 30 ) Days','( 31 - 60 ) Days','( 61 - 90 ) Days','( 91 - 120 ) Days','( 121 - 150 ) Days','(>= 151 ) Days','Remark','Follow-Up Date','FU#'];
   const keys=['closing','d0_30','d31_60','d61_90','d91_120','d121_150','d151plus'];
   const tot=keys.map(()=>0);
   const money=v=>(v>0?inr(v):'—');
-  const trs=list.map((p,i)=>{
-    keys.forEach((k,j)=>{ tot[j]+=Number(p[k])||0; });
-    return '<tr><td>'+(i+1)+'</td><td><b>'+esc(p.party)+'</b></td><td>'+esc(p.salesmanArea||p.salesman||'')+'</td>'+
+  const rowHtml=(p,i,extra)=>'<tr><td>'+(i+1)+'</td><td><b>'+esc(p.party)+'</b></td><td>'+esc(p.salesmanArea||p.salesman||'')+'</td>'+
       keys.map(k=>'<td class="n">'+money(Number(p[k])||0)+'</td>').join('')+
-      '<td>'+esc(p.remark||'')+'</td><td>'+(fmtDate(p.followUpDate)||'')+'</td><td class="c">'+(p.followUpCount||0)+'</td></tr>';
-  }).join('');
-  const totRow='<tr class="tot"><td></td><td>GRAND TOTAL ('+list.length+' parties)</td><td></td>'+tot.map(v=>'<td class="n">'+inr(v)+'</td>').join('')+'<td colspan="3"></td></tr>';
+      '<td>'+esc(p.remark||'')+'</td><td>'+(fmtDate(p.followUpDate)||'')+'</td><td class="c">'+(p.followUpCount||0)+'</td>'+(extra||'')+'</tr>';
+  const trs=list.map((p,i)=>{ keys.forEach((k,j)=>{ tot[j]+=Number(p[k])||0; }); return rowHtml(p,i); }).join('');
+  const totRow='<tr class="tot"><td></td><td>GRAND TOTAL ('+list.length+' pending parties)</td><td></td>'+tot.map(v=>'<td class="n">'+inr(v)+'</td>').join('')+'<td colspan="3"></td></tr>';
+  const paidSec = paidList.length
+    ? '<h3 class="paidh">All Payments Fully Received ('+paidList.length+' parties)</h3><table class="paidt"><thead><tr>'+head.concat(['Payment Status']).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+
+      paidList.map((p,i)=>rowHtml(p,i,'<td><b>Fully Received</b></td>')).join('')+'</tbody></table>'
+    : '';
   const f=[];
   const sm=document.getElementById('filterSalesman').value, ag=document.getElementById('filterAging').value, pd=document.getElementById('filterPaid');
   const q=document.getElementById('searchParty').value.trim();
@@ -1832,9 +1864,10 @@ function exportOutstandingPDF(){
     'th{background:#1a237e;color:#fff;padding:4px 5px;font-size:7pt;text-align:left}td{padding:3px 5px;border-bottom:1px solid #ddd;font-size:7.5pt}'+
     'td.n{text-align:right}td.c{text-align:center}tr:nth-child(even) td{background:#f7f7f7}'+
     '.tot td{background:#e8eaf6!important;font-weight:700;border-top:2px solid #9fa8da}'+
+    '.paidh{margin:16px 0 4px;color:#2e7d32;font-size:10pt}.paidt th{background:#2e7d32}.paidt td{background:#eaf6ea!important}'+
     'thead{display:table-header-group}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}</style></head><body>'+
     '<h2>Christofin Impex</h2><p><b>Outstanding Payment Report</b> &nbsp;|&nbsp; '+(f.length?esc(f.join('  |  '))+' &nbsp;|&nbsp; ':'All parties &nbsp;|&nbsp; ')+'Generated: '+nowText()+'</p>'+
-    '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+trs+totRow+'</tbody></table></body></html>';
+    '<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+trs+totRow+'</tbody></table>'+paidSec+'</body></html>';
   const win=window.open('','_blank');
   if(!win){ toast('Allow pop-ups to print the report','warn'); return; }
   win.document.write(html); win.document.close();
@@ -1916,7 +1949,7 @@ function renderOutstanding(){
     const c121 = p.d121_150>0 ? 'color:#c0392b;font-weight:700': '';
     const c151 = p.d151plus>0 ? 'color:#7b241c;font-weight:700': '';
 
-    const rowCls=fuRowClass(p), nextFU=fuScheduleOf(p).date;
+    const rowCls=isFullyReceived(p)?'row-paid':fuRowClass(p), nextFU=fuScheduleOf(p).date;
     html += `<tr class="${rowCls}"${nextFU?` title="Next follow-up: ${fmtDate(nextFU)}"`:''}>
       <td style="font-size:11px;color:#999;text-align:center">${i+1}</td>
       <td><strong>${p.party}</strong>${statusLine(p)}</td>
