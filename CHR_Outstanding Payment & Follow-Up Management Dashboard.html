@@ -366,6 +366,11 @@
     <input type="date" id="filterFUDate" onchange="renderOutstanding()" title="Follow-up date: from (leave 'To' empty for a single day)">
     <label for="filterFUDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
     <input type="date" id="filterFUDateTo" onchange="renderOutstanding()" title="Follow-up date: to">
+    <select id="filterFUMode" onchange="renderOutstanding()" title="Which follow-ups to list for the chosen dates">
+      <option value="both">Done + Scheduled</option>
+      <option value="sched">Scheduled (next follow-up / promise date)</option>
+      <option value="done">Follow-up done (history date)</option>
+    </select>
     <button class="btn btn-sm" type="button" onclick="setOFUToday()" style="background:#e8eaf6">Today</button>
     <button class="btn btn-sm" type="button" id="fuDateClear" onclick="clearOFUDate()" style="display:none;background:#ffebee;color:#c62828">✕ Clear</button>
     <span id="countLabel" style="margin-left:auto;font-size:11px;color:#888"></span>
@@ -544,6 +549,11 @@
       <input type="date" id="rfuDate" onchange="renderFUReport()" title="Follow-up date: from (leave 'To' empty for a single day)">
       <label for="rfuDateTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
       <input type="date" id="rfuDateTo" onchange="renderFUReport()" title="Follow-up date: to">
+      <select id="rfuMode" onchange="renderFUReport()" title="Which follow-ups to list for the chosen dates">
+        <option value="both">Done + Scheduled</option>
+        <option value="sched">Scheduled (next follow-up / promise date)</option>
+        <option value="done">Follow-up done (history date)</option>
+      </select>
       <button class="btn btn-sm" type="button" onclick="setFUToday()" style="background:#e8eaf6">Today</button>
       <button class="btn btn-sm" type="button" onclick="clearFUDate()" style="background:#ffebee;color:#c62828">✕ Clear</button>
       <select id="rfuSalesman" onchange="renderFUReport()">
@@ -1596,8 +1606,8 @@ function fuScheduleOf(p){
 
 function fuIds(src){
   return src==='o'
-    ? {date:'filterFUDate',to:'filterFUDateTo',sm:'filterSalesman',q:'searchParty',chips:'ofuChips',body:'ofuBody',count:'countLabel'}
-    : {date:'rfuDate',to:'rfuDateTo',sm:'rfuSalesman',q:'rfuSearch',chips:'fuChips',body:'fuRepBody',count:'rfuCount'};
+    ? {date:'filterFUDate',to:'filterFUDateTo',mode:'filterFUMode',sm:'filterSalesman',q:'searchParty',chips:'ofuChips',body:'ofuBody',count:'countLabel'}
+    : {date:'rfuDate',to:'rfuDateTo',mode:'rfuMode',sm:'rfuSalesman',q:'rfuSearch',chips:'fuChips',body:'fuRepBody',count:'rfuCount'};
 }
 function fuRange(src){
   /* From / To follow-up dates (yyyy-mm-dd). Only one filled = that single day. Reversed dates are swapped. */
@@ -1609,23 +1619,41 @@ function fuRange(src){
   return {from:a, to:b, on:!!a};
 }
 function fuRangeText(R){ return R.from===R.to ? fmtDate(R.from) : fmtDate(R.from)+' to '+fmtDate(R.to); }
+function fuDoneDates(p){
+  /* dates on which a follow-up was actually made: every Follow_Up_History entry of the party + MASTER OUT column J */
+  const m={};
+  (DB.followUpHistory||[]).forEach(h=>{
+    if(h.party!==p.party || !h.followUpDate) return;
+    if(!m[h.followUpDate]) m[h.followUpDate]={amt:Number(h.promisedAmount)||0, remark:h.remark||''};   /* history is newest first */
+  });
+  if(p.followUpDate && !m[p.followUpDate]) m[p.followUpDate]={amt:0, remark:p.remark||''};
+  return m;
+}
 function getFURows(R,src){
   const I=fuIds(src);
   const smF=document.getElementById(I.sm).value;
   const qF =document.getElementById(I.q).value.toLowerCase();
+  const mode=(document.getElementById(I.mode)||{}).value||'both';
   const rows=[];
+  const push=(p,kind,date,amt,remark)=>{
+    const pays=DB.payByParty[p.party]||[];
+    let prev=0, onDay=0;
+    pays.forEach(x=>{ if(x.paymentDate<date) prev+=x.amount; else if(x.paymentDate===date) onDay+=x.amount; });
+    const rem=getNetPending(p);
+    const done = rem<=0 || (amt>0 ? onDay>=amt : onDay>0);
+    rows.push({p:p, kind:kind, s:{date:date,amt:amt,remark:remark}, prev:prev, onDay:onDay, rem:rem, done:done});
+  };
   DB.parties.forEach(p=>{
     if(smF && p.salesman!==smF) return;
     if(qF && !p.party.toLowerCase().includes(qF) && !String(p.salesmanArea||'').toLowerCase().includes(qF)) return;
-    const s=fuScheduleOf(p);
-    if(!s.date || s.date<R.from || s.date>R.to) return;
-    const D=s.date;
-    const pays=DB.payByParty[p.party]||[];
-    let prev=0, onDay=0;
-    pays.forEach(x=>{ if(x.paymentDate<D) prev+=x.amount; else if(x.paymentDate===D) onDay+=x.amount; });
-    const rem=getNetPending(p);
-    const done = rem<=0 || (s.amt>0 ? onDay>=s.amt : onDay>0);
-    rows.push({p:p, s:s, prev:prev, onDay:onDay, rem:rem, done:done});
+    if(mode!=='done'){
+      const s=fuScheduleOf(p);
+      if(s.date && s.date>=R.from && s.date<=R.to) push(p,'sched',s.date,s.amt,s.remark);
+    }
+    if(mode!=='sched'){
+      const dd=fuDoneDates(p);
+      Object.keys(dd).forEach(d=>{ if(d>=R.from && d<=R.to) push(p,'done',d,dd[d].amt,dd[d].remark||p.remark||''); });
+    }
   });
   rows.sort((a,b)=> String(a.s.date).localeCompare(String(b.s.date)) || (a.done-b.done) || String(a.p.salesman).localeCompare(String(b.p.salesman)) || (b.p.closing-a.p.closing));
   return rows;
@@ -1646,15 +1674,17 @@ function renderFUReport(src){
   const rows=getFURows(R,src);
 
   const T={out:0,a1:0,a2:0,a3:0,a4:0,a5:0,a6:0,prom:0,prev:0,rem:0,got:0,done:0};
-  rows.forEach(r=>{ const p=r.p; T.out+=p.closing; T.a1+=p.d0_30; T.a2+=p.d31_60; T.a3+=p.d61_90; T.a4+=p.d91_120; T.a5+=p.d121_150; T.a6+=p.d151plus;
-    T.prom+=r.s.amt; T.prev+=r.prev; T.rem+=r.rem; T.got+=r.onDay; if(r.done) T.done++; });
+  const seenP={}; let nDone=0, nSched=0;
+  rows.forEach(r=>{ const p=r.p; if(!seenP[p.party]){ seenP[p.party]=1; T.out+=p.closing; T.a1+=p.d0_30; T.a2+=p.d31_60; T.a3+=p.d61_90; T.a4+=p.d91_120; T.a5+=p.d121_150; T.a6+=p.d151plus; T.rem+=r.rem; }
+    T.prom+=r.s.amt; T.prev+=r.prev; T.got+=r.onDay; if(r.done) T.done++; if(r.kind==='done') nDone++; else nSched++; });
+  const nParties=Object.keys(seenP).length;
 
   document.getElementById(I.chips).innerHTML=
-    '<div class="fu-chip"><span>Follow-ups: '+fuRangeText(R)+'</span><b>'+rows.length+' parties</b></div>'+
+    '<div class="fu-chip"><span>Follow-ups: '+fuRangeText(R)+'</span><b>'+nParties+' parties</b><span style="text-transform:none">'+nSched+' scheduled · '+nDone+' follow-up done</span></div>'+
     '<div class="fu-chip"><span>Total Outstanding</span><b>'+inr(T.out)+'</b></div>'+
     '<div class="fu-chip"><span>Promised Amount</span><b>'+inr(T.prom)+'</b></div>'+
     '<div class="fu-chip grn"><span>Collected on follow-up date</span><b>'+inr(T.got)+' · '+T.done+' done</b></div>'+
-    '<div class="fu-chip red"><span>Still Pending</span><b>'+inr(T.rem)+' · '+(rows.length-T.done)+' parties</b></div>';
+    '<div class="fu-chip red"><span>Still Pending (parties)</span><b>'+inr(T.rem)+' · '+nParties+' parties</b></div>';
 
   const ag=v=>(v>0?inr(v):'—');
   if(!rows.length){
@@ -1666,7 +1696,7 @@ function renderFUReport(src){
         ? '<span class="st-badge st-paid">Collected</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+'</div>':'')
         : '<span class="st-badge st-pend">Pending</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+' so far</div>':'');
       return '<tr class="'+(r.done?'fu-done':'fu-pend')+'">'+
-        '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'</td>'+
+        '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'<div style="font-size:10px;font-weight:700;color:'+(r.kind==='done'?'#1565c0':'#6a1b9a')+'">'+(r.kind==='done'?'Follow-up done':'Scheduled')+'</div></td>'+
         '<td><strong>'+p.party+'</strong></td>'+
         '<td style="font-size:11px">'+(p.salesman||'')+(p.salesmanArea&&p.salesmanArea!==p.salesman?'<div style="color:#888">'+p.salesmanArea+'</div>':'')+'</td>'+
         '<td class="num bold">'+inr(p.closing)+'</td>'+
@@ -1683,7 +1713,7 @@ function renderFUReport(src){
           '<button class="btn-wa" onclick="openWAModal(\''+pid(p.party)+'\')" title="WhatsApp">💬</button>'+
         '</div></td></tr>';
     }).join('');
-    html+='<tr class="total-row"><td></td><td class="bold">TOTAL ('+rows.length+' parties)</td><td></td>'+
+    html+='<tr class="total-row"><td></td><td class="bold">TOTAL ('+nParties+' parties)</td><td></td>'+
       '<td class="num bold">'+inr(T.out)+'</td>'+
       '<td class="num bold">'+inr(T.a1)+'</td><td class="num bold">'+inr(T.a2)+'</td><td class="num bold">'+inr(T.a3)+'</td>'+
       '<td class="num bold">'+inr(T.a4)+'</td><td class="num bold">'+inr(T.a5)+'</td><td class="num bold">'+inr(T.a6)+'</td>'+
@@ -1691,7 +1721,7 @@ function renderFUReport(src){
       '<td class="num bold" style="color:#c62828">'+inr(T.rem)+'</td><td colspan="3"></td></tr>';
     tb.innerHTML=html;
   }
-  document.getElementById(I.count).textContent=rows.length+' follow-ups: '+fuRangeText(R);
+  document.getElementById(I.count).textContent=nParties+' parties · '+fuRangeText(R);
 }
 
 /* ── Export of the follow-up report (Excel/CSV and Print/PDF): same columns, ageing included ── */
@@ -1705,10 +1735,16 @@ function fuExportTable(src){
     '( 91 - 120 ) Days','( 121 - 150 ) Days','(>= 151 ) Days','Promised Amount','Previous Collection','Remaining Pending','Payment Status','Collected On Date','Remark'];
   const num=v=>Number(v)||0;
   const body=rows.map(r=>{ const p=r.p;
-    return [fmtDate(r.s.date),p.party,p.salesmanArea||p.salesman,num(p.closing),num(p.d0_30),num(p.d31_60),num(p.d61_90),num(p.d91_120),num(p.d121_150),num(p.d151plus),
+    return [fmtDate(r.s.date)+(r.kind==='done'?' (Follow-up done)':' (Scheduled)'),p.party,p.salesmanArea||p.salesman,num(p.closing),num(p.d0_30),num(p.d31_60),num(p.d61_90),num(p.d91_120),num(p.d121_150),num(p.d151plus),
       num(r.s.amt),num(r.prev),num(r.rem),r.done?'Collected':'Pending',num(r.onDay),r.s.remark||''];});
-  const tot=['TOTAL ('+rows.length+' parties)','',''];
-  for(let c=3;c<=14;c++){ tot.push(c===13 ? '' : body.reduce((a,r)=>a+r[c],0)); }
+  const uniq=Array.from(new Set(body.map(r=>r[1]))).length;
+  const tot=['TOTAL ('+uniq+' parties)','',''];
+  const once={}; const first=body.map(r=>{ if(once[r[1]]) return false; once[r[1]]=1; return true; });
+  for(let c=3;c<=14;c++){
+    if(c===13){ tot.push(''); continue; }
+    const perParty=(c<=9||c===12);
+    tot.push(body.reduce((a,r,i)=>a+((perParty&&!first[i])?0:r[c]),0));
+  }
   tot.push('');
   return {D:fuRangeText(R), R:R, head:head, body:body, tot:tot, sm:document.getElementById(I.sm).value};
 }
