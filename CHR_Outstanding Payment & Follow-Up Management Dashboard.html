@@ -805,7 +805,7 @@
     </div>
     <div class="modal-body">
       <div style="background:#f3e5f5;border:1px solid #ce93d8;border-radius:8px;padding:8px 10px;margin-bottom:10px">
-        <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 1 - Choose parties by their CURRENT follow-up date</div>
+        <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 1 - Choose parties by their CURRENT next follow-up (promise) date</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label for="bk-from" style="font-size:11px;font-weight:700">From</label>
           <input id="bk-from" type="date" onchange="bulkFilter()">
@@ -862,7 +862,7 @@
           <tbody id="bk-body"></tbody>
         </table>
       </div>
-      <div style="font-size:11px;color:#666;margin-top:6px">MASTER OUT ka FOLLOW UP DATE column automatically update hoga, aur har party ki purani history safe rahegi.</div>
+      <div style="font-size:11px;color:#666;margin-top:6px">MASTER OUT ka PROMISE DATE (next follow-up) column automatically update hoga, aur har party ki purani history safe rahegi.</div>
     </div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('bulkModal')">Cancel</button>
@@ -1586,10 +1586,10 @@ function setFUToday(){ _rfuTouched=true; document.getElementById('rfuDate').valu
 function clearFUDate(){ _rfuTouched=true; document.getElementById('rfuDate').value=''; document.getElementById('rfuDateTo').value=''; renderFUReport(); }
 
 function fuScheduleOf(p){
-  /* Follow-up date = MASTER OUT column J (FOLLOW UP DATE) only.
-     Promised amount comes from the latest follow-up history entry, but only when that entry's date is the same as J. */
+  /* NEXT follow-up date = MASTER OUT "PROMISE DATE" column; if that cell is empty, the promised date of the
+     latest follow-up entry in Follow_Up_History. (Column J "FOLLOW UP DATE" is the date the last follow-up was made.) */
   const h=(DB.followUpHistory||[]).find(r=>r.party===p.party);
-  const d=p.followUpDate||'';
+  const d=p.promiseDate || (h&&h.promisedDate) || '';
   const amt=(h && d && h.promisedDate===d) ? (Number(h.promisedAmount)||0) : 0;
   return {date:d, amt:amt, remark:p.remark||(h&&h.remark)||''};
 }
@@ -2049,7 +2049,7 @@ function addDaysISO(iso,n){
 }
 function openBulkFU(src){
   src=(src==='o')?'o':'r';
-  _bulkAll=DB.parties.map(p=>({p:p, cur:p.followUpDate||''}));
+  _bulkAll=DB.parties.map(p=>({p:p, cur:fuScheduleOf(p).date||''}));
   const R=fuRange(src), I=fuIds(src);
   document.getElementById('bk-from').value=R.on?R.from:'';
   document.getElementById('bk-to').value=(R.on&&R.to!==R.from)?R.to:'';
