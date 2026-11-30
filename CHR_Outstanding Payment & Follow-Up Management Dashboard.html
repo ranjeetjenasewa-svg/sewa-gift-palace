@@ -447,6 +447,12 @@
       <option value="">All Salesmen</option>
     </select>
     <input type="text" id="histSearch" placeholder="🔍 Search party…" oninput="renderHistory()">
+    <label for="histFrom" style="font-size:11px;font-weight:700;color:#1a237e">Follow-up date From</label>
+    <input type="date" id="histFrom" onchange="renderHistory()">
+    <label for="histTo" style="font-size:11px;font-weight:700;color:#1a237e">To</label>
+    <input type="date" id="histTo" onchange="renderHistory()">
+    <button class="btn btn-sm" type="button" onclick="document.getElementById('histFrom').value='';document.getElementById('histTo').value='';renderHistory()" style="background:#ffebee;color:#c62828">✕ Clear dates</button>
+    <span id="histCount" style="margin-left:auto;font-size:11px;color:#888"></span>
   </div>
   <div class="tbl-wrap">
     <table>
@@ -1711,6 +1717,7 @@ function renderFUReport(src){
           '<button class="btn-pay" onclick="openPayModal(\''+pid(p.party)+'\')">💳 Pay</button>'+
           '<button class="btn-fu" onclick="openFUModal(\''+pid(p.party)+'\')">📝 FU</button>'+
           '<button class="btn-wa" onclick="openWAModal(\''+pid(p.party)+'\')" title="WhatsApp">💬</button>'+
+          '<button class="btn-hist" onclick="openHistModal(\''+pid(p.party)+'\')" title="Follow-up &amp; payment history">🕐</button>'+
         '</div></td></tr>';
     }).join('');
     html+='<tr class="total-row"><td></td><td class="bold">TOTAL ('+nParties+' parties)</td><td></td>'+
@@ -1940,11 +1947,18 @@ function filterByAge(bucket){
 function renderHistory(){
   const smF=document.getElementById('histSalesman').value;
   const qF =document.getElementById('histSearch').value.toLowerCase();
+  let hA=document.getElementById('histFrom').value, hB=document.getElementById('histTo').value;
+  if(!hA && hB) hA=hB;
+  if(!hB) hB=hA;
+  if(hA && hB && hB<hA){ const t=hA; hA=hB; hB=t; }
   const list=DB.followUpHistory.filter(r=>{
     if(smF && r.salesman!==smF) return false;
     if(qF  && !String(r.party).toLowerCase().includes(qF)) return false;
+    if(hA && !(r.followUpDate>=hA)) return false;
+    if(hB && !(r.followUpDate<=hB)) return false;
     return true;
   });
+  document.getElementById('histCount').textContent=list.length+' of '+DB.followUpHistory.length+' follow-ups';
   const tbody=document.getElementById('histBody');
   if(!list.length){ tbody.innerHTML='<tr><td colspan="8" class="empty">No follow-up history</td></tr>'; return; }
   tbody.innerHTML=list.map(r=>`<tr>
