@@ -174,6 +174,14 @@
   #fuRepTable tr.fu-pend td,#ofuTable tr.fu-pend td{background:#fffafa}
   #fuRepTable tr.fu-done td:first-child,#ofuTable tr.fu-done td:first-child{box-shadow:inset 4px 0 0 #2e7d32}
   #fuRepTable tr.fu-pend td:first-child,#ofuTable tr.fu-pend td:first-child{box-shadow:inset 4px 0 0 #c62828}
+  /* follow-up highlighting: grey = follow-up already done on an earlier date, amber = upcoming scheduled follow-up */
+  #outTable tr.row-prev td,#fuRepTable tr.fu-prev td,#ofuTable tr.fu-prev td{background:#e3e3e3;color:#666}
+  #outTable tr.row-prev td:first-child,#fuRepTable tr.fu-prev td:first-child,#ofuTable tr.fu-prev td:first-child{box-shadow:inset 4px 0 0 #9e9e9e}
+  #outTable tr.row-prev:hover td{background:#d3d3d3}
+  #outTable tr.row-up td,#fuRepTable tr.fu-up td,#ofuTable tr.fu-up td{background:#fff1b8}
+  #outTable tr.row-up td:first-child,#fuRepTable tr.fu-up td:first-child,#ofuTable tr.fu-up td:first-child{box-shadow:inset 5px 0 0 #f9a825}
+  #outTable tr.row-up:hover td{background:#ffe58a}
+  .bulk-tag{display:inline-block;background:#6a1b9a;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;margin-right:4px;letter-spacing:.3px;vertical-align:middle}
   /* ── Partial payment ── */
   .st-badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;white-space:nowrap}
   .st-paid{background:#e8f5e9;color:#2e7d32}
@@ -361,6 +369,7 @@
       <option value="pending">Only Pending</option>
       <option value="partial">Partially Paid</option>
       <option value="paid">Fully Paid</option>
+      <option value="nofu">No follow-up yet (0)</option>
     </select>
     <label for="filterFUDate" style="font-size:11px;font-weight:700;color:#1a237e;margin-left:6px">📅 Follow-up From</label>
     <input type="date" id="filterFUDate" onchange="renderOutstanding()" title="Follow-up date: from (leave 'To' empty for a single day)">
@@ -808,11 +817,12 @@
         <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 1 - Choose parties by their CURRENT next follow-up (promise) date</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label for="bk-from" style="font-size:11px;font-weight:700">From</label>
-          <input id="bk-from" type="date" onchange="bulkFilter()">
+          <input id="bk-from" type="date" onchange="bulkFilterDates()">
           <label for="bk-to" style="font-size:11px;font-weight:700">To</label>
-          <input id="bk-to" type="date" onchange="bulkFilter()">
+          <input id="bk-to" type="date" onchange="bulkFilterDates()">
           <select id="bk-sm" onchange="bulkFilter()"><option value="">All Salesmen</option></select>
           <button class="btn btn-sm" type="button" onclick="bulkFilterToday()" style="background:#e8eaf6">Today</button>
+          <button class="btn btn-sm" type="button" onclick="bulkFilterNone()" style="background:#fff3e0;color:#e65100;font-weight:700" title="Parties with 0 follow-ups">🆕 No follow-up yet (0)</button>
         </div>
       </div>
       <div style="font-size:11px;font-weight:700;color:#6a1b9a;margin-bottom:6px">STEP 2 - Set the new follow-up date</div>
@@ -1577,6 +1587,17 @@ function updatePaySummary(){
   const over=document.getElementById('ps-today');
   over.style.color = today>(p.closing-prev)+0.001 ? '#c62828' : '';
 }
+function remarkHtml(t){
+  /* remarks starting with [BULK] were scheduled in bulk (not by a real call): show a purple BULK tag */
+  const x=String(t||'');
+  if(/^\[BULK\]/.test(x)) return '<span class="bulk-tag" title="Follow-up date scheduled in bulk">BULK</span>'+(x.replace(/^\[BULK\]\s*/,''));
+  return x;
+}
+function hasFollowUp(p){
+  /* "0 follow-ups" = no follow-up done (COUNT OF FOLLOW UP = 0, FOLLOW UP DATE empty) AND no follow-up date
+     scheduled yet (PROMISE DATE empty). Once a party is scheduled (e.g. by bulk update) it leaves this list. */
+  return (Number(p.followUpCount)||0)>0 || !!p.followUpDate || !!fuScheduleOf(p).date;
+}
 function getCollected(party){
   return (DB.payByParty[party.party]||[]).reduce((a,x)=>a+x.amount,0);
 }
@@ -1594,6 +1615,13 @@ function fuScheduleOf(p){
   return {date:d, amt:amt, remark:p.remark||(h&&h.remark)||''};
 }
 
+function fuRowClass(p){
+  /* amber = next follow-up is today or later; grey = follow-up already made on an earlier date */
+  const t=todayISO(), nx=fuScheduleOf(p).date;
+  if(nx && nx>=t) return 'row-up';
+  if(p.followUpDate && p.followUpDate<t) return 'row-prev';
+  return '';
+}
 function fuIds(src){
   return src==='o'
     ? {date:'filterFUDate',to:'filterFUDateTo',sm:'filterSalesman',q:'searchParty',chips:'ofuChips',body:'ofuBody',count:'countLabel'}
@@ -1686,7 +1714,8 @@ function renderFUReport(src){
       const badge = r.done
         ? '<span class="st-badge st-paid">Collected</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+'</div>':'')
         : '<span class="st-badge st-pend">Pending</span>'+(r.onDay>0?'<div style="font-size:10px;color:#666">Recd '+inr(r.onDay)+' so far</div>':'');
-      return '<tr class="'+(r.done?'fu-done':'fu-pend')+'">'+
+      const hl = (r.kind==='sched' && r.s.date>=todayISO()) ? ' fu-up' : ((r.kind==='done' && r.s.date<todayISO()) ? ' fu-prev' : '');
+      return '<tr class="'+(r.done?'fu-done':'fu-pend')+hl+'">'+
         '<td style="white-space:nowrap">'+fmtDate(r.s.date)+'<div style="font-size:10px;font-weight:700;color:'+(r.kind==='done'?'#1565c0':'#6a1b9a')+'">'+(r.kind==='done'?'Follow-up done':'Scheduled')+'</div></td>'+
         '<td><strong>'+p.party+'</strong></td>'+
         '<td style="font-size:11px">'+(p.salesman||'')+(p.salesmanArea&&p.salesmanArea!==p.salesman?'<div style="color:#888">'+p.salesmanArea+'</div>':'')+'</td>'+
@@ -1697,7 +1726,7 @@ function renderFUReport(src){
         '<td class="num">'+(r.prev>0?inr(r.prev):'—')+'</td>'+
         '<td class="num bold" style="color:'+(r.rem>0?'#c62828':'#2e7d32')+'">'+inr(r.rem)+'</td>'+
         '<td>'+badge+'</td>'+
-        '<td style="font-size:11px;max-width:160px">'+(r.s.remark||'—')+'</td>'+
+        '<td style="font-size:11px;max-width:160px">'+(remarkHtml(r.s.remark)||'—')+'</td>'+
         '<td><div class="act">'+
           '<button class="btn-pay" onclick="openPayModal(\''+pid(p.party)+'\')">💳 Pay</button>'+
           '<button class="btn-fu" onclick="openFUModal(\''+pid(p.party)+'\')">📝 FU</button>'+
@@ -1842,6 +1871,7 @@ function renderOutstanding(){
               !String(p.salesmanArea||'').toLowerCase().includes(qF)) return false;
     if(paidF==='pending'  && getNetPending(p)<=0) return false;
     if(paidF==='paid' && payStatus(p)!=='Paid') return false;
+    if(paidF==='nofu' && hasFollowUp(p)) return false;
     if(paidF==='partial'){
       const col=getCollected(p);
       if(col<=0 || getNetPending(p)<=0) return false;
@@ -1886,7 +1916,8 @@ function renderOutstanding(){
     const c121 = p.d121_150>0 ? 'color:#c0392b;font-weight:700': '';
     const c151 = p.d151plus>0 ? 'color:#7b241c;font-weight:700': '';
 
-    html += `<tr>
+    const rowCls=fuRowClass(p), nextFU=fuScheduleOf(p).date;
+    html += `<tr class="${rowCls}"${nextFU?` title="Next follow-up: ${fmtDate(nextFU)}"`:''}>
       <td style="font-size:11px;color:#999;text-align:center">${i+1}</td>
       <td><strong>${p.party}</strong>${statusLine(p)}</td>
       <td style="font-size:11px">${p.salesmanArea||p.salesman}</td>
@@ -1897,7 +1928,7 @@ function renderOutstanding(){
       <td class="num" style="${c91}">${p.d91_120>0 ?inr(p.d91_120) :'—'}</td>
       <td class="num" style="${c121}">${p.d121_150>0?inr(p.d121_150):'—'}</td>
       <td class="num" style="${c151}">${p.d151plus>0?inr(p.d151plus):'—'}</td>
-      <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.remark||''}">${p.remark||'—'}</td>
+      <td style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${p.remark||''}">${remarkHtml(p.remark)||'—'}</td>
       <td style="font-size:11px;white-space:nowrap">${fmtDate(p.followUpDate)||'—'}</td>
       <td class="text-center">${p.followUpCount||0}</td>
       <td><div class="act">
@@ -1944,7 +1975,7 @@ function renderHistory(){
     <td>${r.party||''}</td>
     <td>${r.salesman||''}</td>
     <td>${fmtDate(r.followUpDate)}</td>
-    <td>${r.remark||''}</td>
+    <td>${remarkHtml(r.remark)}</td>
     <td>${fmtDate(r.promisedDate)||'—'}</td>
     <td>${r.staffName||''}</td>
     <td class="num">${r.outstandingAmt?inr(r.outstandingAmt):'—'}</td>
@@ -2079,6 +2110,7 @@ function openBulkFU(src){
   src=(src==='o')?'o':'r';
   _bulkAll=DB.parties.map(p=>({p:p, cur:fuScheduleOf(p).date||''}));
   const R=fuRange(src), I=fuIds(src);
+  _bulkNone=(src==='o' && document.getElementById('filterPaid').value==='nofu');
   document.getElementById('bk-from').value=R.on?R.from:'';
   document.getElementById('bk-to').value=(R.on&&R.to!==R.from)?R.to:'';
   const sm=document.getElementById('bk-sm');
@@ -2095,17 +2127,21 @@ function openBulkFU(src){
   openModal('bulkModal');
 }
 var _bulkAll=[];
-function bulkFilterToday(){ document.getElementById('bk-from').value=todayISO(); document.getElementById('bk-to').value=''; bulkFilter(); }
+var _bulkNone=false;
+function bulkFilterDates(){ _bulkNone=false; bulkFilter(); }
+function bulkFilterToday(){ _bulkNone=false; document.getElementById('bk-from').value=todayISO(); document.getElementById('bk-to').value=''; bulkFilter(); }
+function bulkFilterNone(){ _bulkNone=true; document.getElementById('bk-from').value=''; document.getElementById('bk-to').value=''; bulkFilter(); }
 function bulkFilter(){
   let a=document.getElementById('bk-from').value, b=document.getElementById('bk-to').value;
   if(!a && b) a=b;
   if(!b) b=a;
   if(a && b && b<a){ const t=a; a=b; b=t; }
   const sm=document.getElementById('bk-sm').value;
-  _bulkList = a ? _bulkAll.filter(it=> it.cur && it.cur>=a && it.cur<=b && (!sm || it.p.salesman===sm)) : [];
+  _bulkList = _bulkNone ? _bulkAll.filter(it=> !hasFollowUp(it.p) && (!sm || it.p.salesman===sm))
+            : (a ? _bulkAll.filter(it=> it.cur && it.cur>=a && it.cur<=b && (!sm || it.p.salesman===sm)) : []);
   document.getElementById('bk-all').checked=true;
   bulkRender();
-  if(!a) document.getElementById('bk-info').textContent='Choose the follow-up date above to see the parties';
+  if(!a && !_bulkNone) document.getElementById('bk-info').textContent='Choose the follow-up date above (or No follow-up yet) to see the parties';
 }
 
 function bulkQuick(n){ document.getElementById('bk-mode').value='set'; document.getElementById('bk-date').value=addDaysISO(todayISO(),n); bulkRefresh(); }
@@ -2117,7 +2153,7 @@ function bulkNewDate(it){
   return addDaysISO(it.cur||todayISO(), n);
 }
 function bulkRender(){
-  document.getElementById('bk-body').innerHTML=!_bulkList.length ? '<tr><td colspan="6" class="empty">No parties with this follow-up date</td></tr>' : _bulkList.map((it,i)=>
+  document.getElementById('bk-body').innerHTML=!_bulkList.length ? '<tr><td colspan="6" class="empty">No parties found for this selection</td></tr>' : _bulkList.map((it,i)=>
     '<tr><td><input type="checkbox" class="bk-chk" data-i="'+i+'" checked onchange="bulkRefresh()"></td>'+
     '<td><strong>'+it.p.party+'</strong></td><td style="font-size:11px">'+(it.p.salesman||'')+'</td>'+
     '<td class="num">'+inr(getNetPending(it.p))+'</td>'+
@@ -2236,7 +2272,7 @@ function openHistModal(pid){
     tbody.innerHTML=history.map(r=>`<tr>
       <td style="font-size:11px">${fmtDateTime(r.timestamp)}</td>
       <td>${fmtDate(r.followUpDate)}</td>
-      <td>${r.remark||''}</td>
+      <td>${remarkHtml(r.remark)}</td>
       <td>${fmtDate(r.promisedDate)||'—'}</td>
       <td>${r.staffName||''}</td>
     </tr>`).join('');
