@@ -649,18 +649,14 @@ function lastRowA_(sh) {
 }
 
 function setImsBlocked_(ss, code, value) {
-  var ims = ss.getSheetByName(IMS_TAB);
-  if (!ims) return;
-  var last = ims.getLastRow();
-  if (last < 2) return;
-  var codes = ims.getRange(2, 1, last - 1, 1).getValues();
-  for (var r = 0; r < codes.length; r++) {
-    if (String(codes[r][0]).trim() === code) {
-      var cell = ims.getRange(r + 2, 2);
-      if (!cell.getFormula()) cell.setValue(value);   // never overwrite a formula
-      break;
-    }
-  }
+  try {
+    var ims = ss.getSheetByName(IMS_TAB);
+    if (!ims) return;
+    var f = ims.getRange("A:A").createTextFinder(code).matchEntireCell(true).findNext();   // fast, no full-column read
+    if (!f) return;
+    var cell = ims.getRange(f.getRow(), 2);
+    if (!cell.getFormula()) cell.setValue(value);   // never overwrite a formula
+  } catch (e) {}
 }
 
 function handleRequest(e) {
@@ -701,7 +697,6 @@ function handleRequest(e) {
         var value = /^[0-9]+$/.test(code) ? Number(code) : code;   // numeric like the existing rows
         sh.getRange(n2 + 1, 1).setValue(value);                     // one SKU per row, appended below the last entry
         setImsBlocked_(ss, code, "BLOCK");
-        SpreadsheetApp.flush();
         return out_({ok:true, msg:"Added to Blocked_SKU", row:n2 + 1});
       }
 
@@ -714,7 +709,6 @@ function handleRequest(e) {
           }
         }
         setImsBlocked_(ss, code, "OK");
-        SpreadsheetApp.flush();
         return out_({ok:true, msg:"Removed from Blocked_SKU"});
       }
     } finally {
@@ -1447,7 +1441,9 @@ function savePending(){try{localStorage.setItem("sewa_pending_blocks",JSON.strin
 function writeBlockToSheet(it){
   var url=gasUrl+"?action=block&itemCode="+encodeURIComponent(it.code)+
     "&itemName="+encodeURIComponent(it.name||"")+"&brand="+encodeURIComponent(it.brand||"")+"&dept="+encodeURIComponent(it.dept||"");
-  return fetch(url,{mode:"cors"}).then(function(r){return r.json();}).then(function(d){
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var tm=setTimeout(function(){if(ctl)ctl.abort();},60000);
+  return fetch(url,{mode:"cors",signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json();}).then(function(d){
     if(!d||!d.ok)throw new Error((d&&d.error)||"error");
     return d;
   });
@@ -1486,20 +1482,20 @@ function blockSKU(code, name, brand, dept, btnEl) {
     btnEl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Blocked';
     setTimeout(function(){
       if(currentPO){currentPO.items=currentPO.items.filter(function(x){return x.code!==code;});renderPO(true);}
-    },500);
+    },350);
   }
   function queueIt(){pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});pendingBlocks.push(pend);savePending();}
 
-  // Save to the Blocked_SKU tab FIRST (same web app for every login: Admin and Sanchit)
+  // Block instantly on screen, and save to the Blocked_SKU tab in the background (same web app for every login)
+  applyLocal();
+  queueIt();            // stays queued until the sheet confirms, so nothing is lost if the page is closed
+  finish();
+  showToast("SKU "+code+" blocked — saving to the Blocked_SKU tab…","info",2500);
   writeBlockToSheet(pend).then(function(d){
-    tabBlocked[code]=1;applyLocal();
+    pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});savePending();tabBlocked[code]=1;
     showToast(d.duplicate?("SKU "+code+" was already in the Blocked_SKU tab"):("✓ SKU "+code+" saved in the Blocked_SKU tab"),"success");
-    finish();
   }).catch(function(){
-    // Sheet unreachable right now: block here anyway and retry automatically
-    queueIt();applyLocal();
-    showToast("SKU "+code+" is blocked here, but the sheet could not be reached. It will be saved automatically on the next sync.","warning",7000);
-    finish();
+    showToast("SKU "+code+" is blocked here. The sheet could not be reached — it will be saved automatically on the next sync.","warning",7000);
   });
 }
 
