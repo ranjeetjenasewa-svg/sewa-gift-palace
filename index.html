@@ -781,7 +781,8 @@ var csvRows     = null;
 var currentPO   = null;
 var syncTimer   = null;
 var activeTab   = IMS_TAB;
-var gasUrl      = localStorage.getItem("sewa_gas_url") || "";
+var DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyI5DbLk9F1yyY7-VbSaK56jLgkL_Tp7n0SOXC6rnQoNjLwaA2x8JiWLRB82lU4wacuYw/exec";   // built in: Block works for every login with no setup
+var gasUrl      = localStorage.getItem("sewa_gas_url") || DEFAULT_GAS_URL;
 var blockedSkus = JSON.parse(localStorage.getItem("sewa_blocked_skus")||"{}");
 var sheetBlocked = {};   // rebuilt from the "Blocked" column of the sheet on every sync
 function isBlockFlag(v){ v=String(v||"").trim().toUpperCase(); return v==="BLOCK"||v==="BLOCKED"; }
@@ -1472,36 +1473,34 @@ function blockSKU(code, name, brand, dept, btnEl) {
   btnEl.innerHTML='<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10"/></svg> Blocking…';
   btnEl.disabled=true;
 
-  // 1) Block immediately on this device so it can never appear in a PO
-  var rec={code:code,name:name,brand:brand,dept:dept,date:new Date().toLocaleDateString("en-IN")};
-  blockedSkus[code]=rec;
-  localStorage.setItem("sewa_blocked_skus",JSON.stringify(blockedSkus));
-  updateBlockedBadge();
-  document.getElementById("h-blocked").textContent=blockedCount();
-  if (currentTabView==="blocked") renderBlockedList();
-
-  // 2) Append to the Blocked_SKU tab
   var pend={code:code,name:name,brand:brand,dept:dept};
-  pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});pendingBlocks.push(pend);savePending();
-  if (gasUrl) {
-    writeBlockToSheet(pend).then(function(d){
-      pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});savePending();tabBlocked[code]=1;
-      showToast(d.duplicate?("SKU "+code+" was already in the Blocked_SKU tab"):("✓ SKU "+code+" added to the Blocked_SKU tab"),"success");
-    }).catch(function(){
-      showToast("SKU "+code+" is blocked here, but the sheet could not be reached. It will be retried automatically.","warning",6000);
-    });
-  } else {
-    showToast("⚠ SKU "+code+" is blocked on this device ONLY — NOT saved in the Blocked_SKU tab. Connect the Apps Script URL in ⚙ Setup (Step 2) once.","warning",10000);
+  function applyLocal(){
+    blockedSkus[code]={code:code,name:name,brand:brand,dept:dept,date:new Date().toLocaleDateString("en-IN")};
+    localStorage.setItem("sewa_blocked_skus",JSON.stringify(blockedSkus));
+    updateBlockedBadge();
+    document.getElementById("h-blocked").textContent=blockedCount();
+    if (currentTabView==="blocked") renderBlockedList();
   }
-
-  // 3) Show "Blocked", then take the item out of the PO on screen
-  setTimeout(function(){
+  function finish(){
     btnEl.className="block-btn blocked-done";
     btnEl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Blocked';
-  },400);
-  setTimeout(function(){
-    if(currentPO){currentPO.items=currentPO.items.filter(function(x){return x.code!==code;});renderPO(true);}
-  },900);
+    setTimeout(function(){
+      if(currentPO){currentPO.items=currentPO.items.filter(function(x){return x.code!==code;});renderPO(true);}
+    },500);
+  }
+  function queueIt(){pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});pendingBlocks.push(pend);savePending();}
+
+  // Save to the Blocked_SKU tab FIRST (same web app for every login: Admin and Sanchit)
+  writeBlockToSheet(pend).then(function(d){
+    tabBlocked[code]=1;applyLocal();
+    showToast(d.duplicate?("SKU "+code+" was already in the Blocked_SKU tab"):("✓ SKU "+code+" saved in the Blocked_SKU tab"),"success");
+    finish();
+  }).catch(function(){
+    // Sheet unreachable right now: block here anyway and retry automatically
+    queueIt();applyLocal();
+    showToast("SKU "+code+" is blocked here, but the sheet could not be reached. It will be saved automatically on the next sync.","warning",7000);
+    finish();
+  });
 }
 
 // ── UNBLOCK SKU ──────────────────────────────────────────────────────
