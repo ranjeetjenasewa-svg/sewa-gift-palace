@@ -746,7 +746,8 @@ var C = {
   AVG_DAILY:9, LEAD:10, SAFETY:11,
   DAY_START:12, DAY_END:42,
   LAST_STOCK:43,   // "Last date Stock" (col AR)
-  REORDER:44,      // "Re-order qty"    (col AS) - pre-calculated by sheet
+  TRIGGER:44,      // "Re-order qty" (col AS) - decides WHICH items need a PO (unchanged)
+  REORDER:46,      // Order qty = "(Sales-Based Inventory) Reorder Policy" (col AU) - pre-calculated by sheet
   VENDOR:48,       // "Vendor name" (col AW)
   CP:49,           // "CP" cost price (col AX)
   POLICY:46        // "(Sales-Based Inventory) Reorder Policy" (col AU)
@@ -765,7 +766,8 @@ function mapColumns(hdr) {
     RSP:       find(function(x){return x==="rsp";}),
     MAX_LVL:   find(function(x){return x.indexOf("max level")===0;}),
     LAST_STOCK:find(function(x){return x.indexOf("last date stock")===0;}),
-    REORDER:   find(function(x){return x.indexOf("re-order qty")===0||x.indexOf("reorder qty")===0;}),
+    TRIGGER:   find(function(x){return x.indexOf("re-order qty")===0||x.indexOf("reorder qty")===0;}),
+    REORDER:   find(function(x){return x.indexOf("(sales-based")===0||x.indexOf("sales-based")>=0||x.indexOf("reorder policy")>=0;}),
     VENDOR:    find(function(x){return x.indexOf("vendor name")===0;}),
     CP:        find(function(x){return x==="cp"||x.indexOf("cost price")===0||x==="cp (rs.)"||x==="cp price";}),
     POLICY:    find(function(x){return x.indexOf("(sales-based")===0||x.indexOf("sales-based")>=0||x.indexOf("reorder policy")>=0;})
@@ -961,7 +963,15 @@ function syncSheet() {
   first
     .then(function(rows) {
       if (!rows || rows.length < 5) throw new Error("NO_DATA");
-      csvRows = rows;
+      // Keep only real SKUs: item code in column A must be non-blank, and each code counts once
+      var seenCodes = {}, clean = [rows[0]];
+      for (var ri=1; ri<rows.length; ri++) {
+        var rr = rows[ri]; if (!rr) continue;
+        var cd = String(rr[0]||"").trim();
+        if (!cd || seenCodes.hasOwnProperty(cd)) continue;
+        seenCodes[cd] = 1; clean.push(rr);
+      }
+      csvRows = clean;
       mapColumns(rows[0]);
       rebuildSheetBlocked();
       updateBlockedBadge();
@@ -997,7 +1007,7 @@ function setSyncStatus(type, msg) {
     el.className = "s-loading";
     el.innerHTML = '<span class="s-dot loading"></span> Syncing from Google Sheet…';
   } else if (type === "ok") {
-    var tot = csvRows ? csvRows.length - 1 : 0;
+    var tot = csvRows ? csvRows.length - 1 : 0;   // = unique non-blank item codes in column A
     el.className = "s-ok";
     el.innerHTML = '<span class="s-dot ok"></span> Live &nbsp;·&nbsp; ' + tot.toLocaleString("en-IN") + " SKUs &nbsp;·&nbsp; Google Sheets";
   } else {
@@ -1012,8 +1022,8 @@ function updateHeroStats() {
     var r=csvRows[i];if(!r)continue;
     var bl=(r[C.BLOCKED]||"").trim().toUpperCase();
     if(bl==="BLOCK"||bl==="BLOCKED")continue;
-    var reorder=num(r[C.REORDER]);
-    if(reorder!==null&&reorder>0)needCount++;
+    var trig=num(r[C.TRIGGER]);
+    if(trig!==null&&trig>0)needCount++;
   }
   document.getElementById("h-total").textContent=(csvRows.length-1).toLocaleString("en-IN");
   document.getElementById("h-need").textContent=needCount.toLocaleString("en-IN");
@@ -1282,7 +1292,8 @@ function generatePO(){
     var cp=num(r[C.CP]);
     if(stock<0)negCount++;
     var hasMissing=maxLvl===null;
-    var needsPO=reorder>0;
+    var trig=num(r[C.TRIGGER])||0;
+    var needsPO=trig>0;
 
     var colorTag;
     if(isBlocked)continue;   // RULE: BLOCK items are never part of a PO
