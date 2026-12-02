@@ -799,7 +799,7 @@
       </div>
       <div class="form-row single">
         <div class="form-group">
-          <label>Remark *</label>
+          <label>Remark</label>
           <textarea id="fu-remark" placeholder="Follow-up notes…"></textarea>
         </div>
       </div>
@@ -2284,7 +2284,7 @@ function submitFollowUp(){
   const date =document.getElementById('fu-date').value;
   const rem  =document.getElementById('fu-remark').value.trim();
   const staff=document.getElementById('fu-staff').value.trim();
-  if(!date||!rem||!staff){ toast('Fill all required fields','warn'); return; }
+  if(!date||!staff){ toast('Fill all required fields','warn'); return; }   /* remark is optional */
 
   const data={
     party, salesman:document.getElementById('fu-salesman').value,
