@@ -332,6 +332,7 @@ table{table-layout:auto;min-width:0;width:100%}
   .banner{font-size:12.5px;padding:9px 12px}
   .tbl-wrap{max-height:calc(100vh - 80px)}
 }
+.tbl-wrap td.dup-name{color:#c0392b!important;font-weight:800!important}
 </style>
 </head>
 <body>
@@ -547,13 +548,13 @@ table{table-layout:auto;min-width:0;width:100%}
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 Export Excel
               </button>
-              <button class="btn-pdf" id="btn-pdf" type="button" onclick="exportPDF()" style="display:none">
+              <button class="btn-pdf" id="btn-pdf" type="button" onclick="exportPDF()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 Export PDF
               </button>
             </div>
           </div>
-          <div class="mq-bar" id="mq-bar"><span id="mq-summary">Enter <strong>Manual Order Qty</strong> against the items you want to order — Export PDF appears once you have entered quantities.</span><button type="button" id="mq-clear" onclick="clearManualQty()" style="display:none">Clear quantities</button></div>
+          <div class="mq-bar" id="mq-bar"><span id="mq-summary">Enter <strong>Manual Order Qty</strong> against the items you want to order (optional) — Export PDF and Export Excel are always available.</span><button type="button" id="mq-clear" onclick="clearManualQty()" style="display:none">Clear quantities</button></div>
           <div class="legend">
             <span><span class="ldot red"></span> Out of stock (order now)</span>
             <span><span class="ldot gray"></span> Low stock (order soon)</span>
@@ -1231,15 +1232,16 @@ function mqKey(ev){
 function mqItems(){return currentPO?currentPO.items.filter(function(x){return mqVal(x.code)>0;}):[];}
 function updateManualSummary(){
   var btn=document.getElementById("btn-pdf"),sum=document.getElementById("mq-summary"),clr=document.getElementById("mq-clear");
-  if(!currentPO){btn.style.display="none";return;}
+  btn.style.display="flex";
+  if(!currentPO){return;}
   var arr=mqItems(),u=0,v=0;
   for(var i=0;i<arr.length;i++){var q=mqVal(arr[i].code);u+=q;v+=q*arr[i].rsp;}
   if(arr.length){
     sum.innerHTML='Manual order: <strong>'+arr.length+' item'+(arr.length===1?'':'s')+'</strong> &nbsp;·&nbsp; <strong>'+u.toLocaleString("en-IN")+' units</strong> &nbsp;·&nbsp; <strong>₹'+v.toLocaleString("en-IN")+'</strong>';
-    btn.style.display="flex";clr.style.display="inline-block";
+    clr.style.display="inline-block";
   }else{
-    sum.innerHTML='Enter <strong>Manual Order Qty</strong> against the items you want to order — Export PDF appears once you have entered quantities.';
-    btn.style.display="none";clr.style.display="none";
+    sum.innerHTML='Enter <strong>Manual Order Qty</strong> against the items you want to order (optional) — Export PDF and Export Excel are always available.';
+    clr.style.display="none";
   }
 }
 function clearManualQty(){
@@ -1313,10 +1315,19 @@ function generatePO(){
 }
 
 // ── RENDER PO ─────────────────────────────────────────────────────────
+// Items whose name is exactly the same (ignoring case / extra spaces) -> shown in bold red
+function dupNameSet(arr){
+  var cnt={},set={};
+  for(var i=0;i<arr.length;i++){var k=String(arr[i].name||"").replace(/\s+/g," ").trim().toUpperCase();if(k)cnt[k]=(cnt[k]||0)+1;}
+  for(var n in cnt){if(cnt[n]>1)set[n]=1;}
+  return set;
+}
+function isDupName(set,name){return set[String(name||"").replace(/\s+/g," ").trim().toUpperCase()]===1;}
 function renderPO(noScroll){
   if(!currentPO)return;
   var items=currentPO.items,brand=currentPO.brand,section=currentPO.section,dept=currentPO.dept;
   var label=poLabel(currentPO);
+  var dupSet=dupNameSet(items);
   var negCount=currentPO.negCount;
   var redItems=items.filter(function(x){return x.colorTag==="red";});
   var grayItems=items.filter(function(x){return x.colorTag==="gray";});
@@ -1388,7 +1399,7 @@ function renderPO(noScroll){
         html+='<tr>'+
           '<td class="c" style="color:var(--text3);font-size:11px">'+(sno++)+'</td>'+
           '<td class="code-cell">'+it.code+'</td>'+
-          '<td>'+it.name+blkTag+warnTag+'</td>'+
+          '<td'+(isDupName(dupSet,it.name)?' class="dup-name" title="Duplicate product name"':'')+'>'+it.name+blkTag+warnTag+'</td>'+
           '<td style="font-size:11px;color:var(--text3)">'+it.dept+'</td>'+
           '<td class="r">₹'+it.rsp.toLocaleString("en-IN")+'</td>'+
           '<td class="r" style="color:var(--text2)">'+(it.cp!==null&&it.cp!==undefined?"₹"+it.cp.toLocaleString("en-IN"):"—")+'</td>'+
@@ -1694,8 +1705,8 @@ function exportExcel(){
 // ── EXPORT PDF ────────────────────────────────────────────────────────
 function exportPDF(){
   if(!currentPO)return;
-  var items=currentPO.items.slice();   // always the complete list; blank Manual Order Qty where nothing was entered
-  if(!mqItems().length){showToast("Enter a Manual Order Qty first","warning");return;}
+  var items=currentPO.items.slice();
+  var dupSet=dupNameSet(items);   // always the complete list; blank Manual Order Qty where nothing was entered
   var label=poLabel(currentPO);
   var now=new Date();
   var poNum="PO-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(Math.floor(Math.random()*1000)).padStart(3,"0");
@@ -1726,7 +1737,7 @@ function exportPDF(){
           td(sno++,"center","color:#aaa;",bg)+
           td('<span style="font-family:monospace;font-size:9px;color:#555">'+esc(it.code)+'</span>',"left","",bg)+
           td('<span style="color:#555">'+esc(it.dept)+'</span>',"left","",bg)+
-          td(esc(it.name)+(it.isBlocked?' <span style="font-size:8px;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #c4b5fd;border-radius:3px;padding:0 3px">BLOCK</span>':""),"left","",bg)+
+          td(esc(it.name)+(it.isBlocked?' <span style="font-size:8px;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #c4b5fd;border-radius:3px;padding:0 3px">BLOCK</span>':""),"left",isDupName(dupSet,it.name)?"color:#c0392b;font-weight:800":"",bg)+
           td("&#8377;"+fmt(it.rsp),"right","",bg)+
           td(it.cp!==null&&it.cp!==undefined?"&#8377;"+fmt(it.cp):"&mdash;","right","color:#555",bg)+
           td(it.maxLvl!==null?it.maxLvl:"&mdash;","center","color:#666",bg)+
