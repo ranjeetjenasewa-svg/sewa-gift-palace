@@ -1660,7 +1660,6 @@ function fuDoneDates(p){
   const m={};
   (DB.followUpHistory||[]).forEach(h=>{
     if(h.party!==p.party || !h.followUpDate) return;
-    if(/^\[BULK\]/.test(String(h.remark||''))) return;   /* scheduled in bulk = not an actual follow-up call */
     if(!m[h.followUpDate]) m[h.followUpDate]={amt:Number(h.promisedAmount)||0, remark:h.remark||''};   /* history is newest first */
   });
   if(p.followUpDate && !m[p.followUpDate]) m[p.followUpDate]={amt:0, remark:p.remark||''};
