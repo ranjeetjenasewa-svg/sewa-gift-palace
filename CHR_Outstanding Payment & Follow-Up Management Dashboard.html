@@ -1660,6 +1660,7 @@ function fuDoneDates(p){
   const m={};
   (DB.followUpHistory||[]).forEach(h=>{
     if(h.party!==p.party || !h.followUpDate) return;
+    if(/^\[BULK\]/.test(String(h.remark||''))) return;   /* scheduled in bulk = not an actual follow-up call */
     if(!m[h.followUpDate]) m[h.followUpDate]={amt:Number(h.promisedAmount)||0, remark:h.remark||''};   /* history is newest first */
   });
   if(p.followUpDate && !m[p.followUpDate]) m[p.followUpDate]={amt:0, remark:p.remark||''};
@@ -1669,7 +1670,8 @@ function getFURows(R,src){
   const I=fuIds(src);
   const smF=document.getElementById(I.sm).value;
   const qF =document.getElementById(I.q).value.toLowerCase();
-  const mode=_fuMode;
+  let mode=_fuMode;
+  if(src==='o'){ if(_cat==='sched') mode='sched'; else if(_cat==='done') mode='done'; }   /* Scheduled tab = only scheduled rows, Follow-up Done tab = only done rows */
   const rows=[];
   const push=(p,kind,date,amt,remark)=>{
     const pays=DB.payByParty[p.party]||[];
@@ -1682,7 +1684,7 @@ function getFURows(R,src){
   DB.parties.forEach(p=>{
     if(smF && p.salesman!==smF) return;
     if(qF && !p.party.toLowerCase().includes(qF) && !String(p.salesmanArea||'').toLowerCase().includes(qF)) return;
-    if(src==='o' && !catMatch(p)) return;
+    if(src==='o'){ if(_cat==='sched'){ if(isFullyReceived(p)) return; } else if(_cat!=='done' && !catMatch(p)) return; }
     if(mode!=='done'){
       const s=fuScheduleOf(p);
       if(s.date && s.date>=R.from && s.date<=R.to) push(p,'sched',s.date,s.amt,s.remark);
