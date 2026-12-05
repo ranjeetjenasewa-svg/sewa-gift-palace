@@ -439,7 +439,14 @@ function processPayload(payload){
 // ═══════════════════════════════════════════════════
 //  STAGE STATUS
 // ═══════════════════════════════════════════════════
+function isLocalOrder(row){
+  var v = String(row[STAGES[7].sIdx]||'').trim().toLowerCase();
+  return v==='no';
+}
+function isStageNA(row, stage){ return stage.id===8 && isLocalOrder(row); }   // local order: no Builty needed
+
 function getStageStatus(row, stage){
+  if(isStageNA(row, stage)) return 'done';
   var sVal = (row[stage.sIdx]||'').toString().trim().toLowerCase();
   var pVal = row[stage.pIdx]||'';
   var aVal = row[stage.aIdx]||'';
@@ -613,7 +620,7 @@ function renderTable(){
     var doneCount = 0;
     var dots = STAGES.map(function(sg){
       var s = getStageStatus(row,sg); if(s==='done') doneCount++;
-      return '<span class="s-dot '+s+'" title="'+esc(sg.name)+'"></span>';
+      return '<span class="s-dot '+s+'" title="'+esc(sg.name)+(isStageNA(row,sg)?' – N/A (Local)':'')+'"></span>';
     }).join('');
     var remarkTxt = (rmk.remark||'').substring(0,34)+(rmk.remark&&rmk.remark.length>34?'…':'');
 
@@ -664,9 +671,11 @@ function buildExpandHTML(rowIdx, row, rmk){
     return '<div class="stage-card '+st+'">'
       +'<div class="s-name">'+esc(sg.name)+'</div>'
       +'<div class="s-who">'+esc(sg.who)+'</div>'
-      +'<div class="s-row">Planned <span>'+esc(row[sg.pIdx]||'—')+'</span></div>'
-      +'<div class="s-row">Actual <span>'+esc(row[sg.aIdx]||'—')+'</span></div>'
-      +'<div class="s-row">Status <span>'+esc(row[sg.sIdx]||'—')+'</span></div>'
+      +(isStageNA(row,sg)
+        ? '<div class="s-row">Status <span>N/A – Local (no Builty)</span></div>'
+        : '<div class="s-row">Planned <span>'+esc(row[sg.pIdx]||'—')+'</span></div>'
+          +'<div class="s-row">Actual <span>'+esc(row[sg.aIdx]||'—')+'</span></div>'
+          +'<div class="s-row">Status <span>'+esc(row[sg.sIdx]||'—')+'</span></div>')
       +'</div>';
   }).join('');
   var holdSel = '<select id="hold-'+rowIdx+'">'
