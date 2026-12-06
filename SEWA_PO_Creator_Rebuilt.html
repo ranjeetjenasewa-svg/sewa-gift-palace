@@ -117,7 +117,7 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(90deg,var(--nav
 /* ── FILTER ── */
 .filter-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:560px){.filter-grid{grid-template-columns:repeat(3,1fr)}}
-@media(min-width:860px){.filter-grid{grid-template-columns:repeat(6,1fr)}}
+@media(min-width:860px){.filter-grid{grid-template-columns:repeat(4,1fr)}}
 .filter-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:5px}
 .toggle-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
 .toggle-lbl{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
@@ -177,6 +177,20 @@ table{width:100%;border-collapse:collapse;min-width:760px}
 .tbl-wrap.t-red thead tr{background:var(--red-bg)}.tbl-wrap.t-gray thead tr{background:var(--gray-bg)}.tbl-wrap.t-green thead tr{background:var(--green-bg)}.tbl-wrap.t-purple thead tr{background:var(--purple-bg)}
 th{padding:9px 11px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;text-align:left}
 .tbl-wrap.t-red th{color:var(--red);border-bottom:1.5px solid var(--red-bd)}.tbl-wrap.t-gray th{color:#4a5568;border-bottom:1.5px solid var(--gray-bd)}.tbl-wrap.t-green th{color:var(--green);border-bottom:1.5px solid var(--green-bd)}.tbl-wrap.t-purple th{color:var(--purple);border-bottom:1.5px solid var(--purple-bd)}
+/* ── STICKY TABLE HEADER (#, Item Code … Action) ── */
+.tbl-wrap th{position:sticky;top:0;z-index:5;background:#fff}
+.tbl-wrap.t-red th{background:var(--red-bg)}.tbl-wrap.t-gray th{background:var(--gray-bg)}.tbl-wrap.t-green th{background:var(--green-bg)}.tbl-wrap.t-purple th{background:var(--purple-bg)}
+.tbl-wrap th{box-shadow:0 1.5px 0 rgba(0,0,0,.08)}
+@media(min-width:800px){
+  .tbl-wrap{overflow:visible}
+  .tbl-wrap th{top:58px}                       /* sits right under the fixed top bar */
+  .tbl-wrap thead th:first-child{border-top-left-radius:8px}.tbl-wrap thead th:last-child{border-top-right-radius:8px}
+}
+@media(max-width:799px){
+  /* phones/tablets: table scrolls sideways, so it scrolls inside its own box and the header stays on top */
+  .tbl-wrap{overflow:auto;max-height:calc(100vh - 80px);-webkit-overflow-scrolling:touch}
+  .tbl-wrap th{top:0}
+}
 th.r,td.r{text-align:right}
 th.c,td.c{text-align:center}
 td{padding:8px 11px;font-size:12.5px;border-top:1px solid rgba(0,0,0,.045)}
@@ -256,6 +270,82 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
 .api-status.ok{color:var(--green)}.api-status.err{color:var(--red)}
 
 @media(max-width:540px){.hero-stats{display:none}.hero-title{font-size:18px}.card-body{padding:1rem}.user-nm{display:none}.po-title{font-size:16px}.stat-val{font-size:20px}}
+
+/* manual qty */
+.mq-in{width:78px;padding:5px 6px;text-align:center;font-weight:700;font-size:13px;border:1.5px solid #f5c07a;border-radius:6px;background:#fffaf2;color:var(--navy)}
+.mq-in:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,124,30,.18)}
+.mq-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 14px;background:#fffaf2;border:1px solid #f5c07a;border-radius:8px;font-size:12px;color:var(--text2)}
+.mq-bar strong{color:var(--navy)}
+.mq-bar button{padding:4px 10px;font-size:11px;background:transparent;color:var(--text3);border:1px solid var(--border,#dde3ec);border-radius:5px}
+/* department multi-select */
+.ms-wrap{position:relative}
+.ms-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;text-align:left;font-size:14px;background:#fff;color:var(--text,#0f1923);border:1.5px solid var(--border,#dde3ec);border-radius:8px}
+.ms-btn:disabled{opacity:.6;cursor:not-allowed}
+.ms-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-menu{position:absolute;z-index:60;top:calc(100% + 4px);left:0;min-width:100%;width:300px;max-width:90vw;background:#fff;border:1.5px solid var(--border,#dde3ec);border-radius:10px;box-shadow:0 10px 30px rgba(15,25,35,.18);padding:8px}
+.ms-menu input[type=text]{width:100%;margin-bottom:6px;font-size:13px}
+.ms-actions{display:flex;gap:6px;margin-bottom:6px}
+.ms-actions button{flex:1;padding:5px 8px;font-size:11px;font-weight:600;background:#f0f4f8;color:var(--navy);border-radius:6px}
+.ms-list{max-height:260px;overflow:auto}
+.ms-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer;user-select:none}
+.ms-row:hover{background:#f0f4f8}
+.ms-row input{width:16px;height:16px;flex:none;accent-color:var(--orange)}
+.ms-empty{padding:10px;text-align:center;font-size:12px;color:var(--text3)}
+
+/* ── LAYOUT / ALIGNMENT POLISH ── */
+.hero-inner,.main-wrap{max-width:1280px}
+.main-wrap{padding:1.25rem clamp(.75rem,2vw,1.5rem) 5rem}
+.tbl-wrap,.banner,.stats-row,.card{box-sizing:border-box}
+.tbl-wrap{margin-bottom:18px}
+.banner{margin:14px 0 8px}
+table{table-layout:auto;min-width:0;width:100%}
+.totals-row td{padding:10px 8px;font-size:12.5px}
+@media(max-width:700px){.totals-row td{font-size:11px;padding:8px 5px}}
+.tbl-wrap th{padding:10px 8px;font-size:10px;letter-spacing:.3px}
+.tbl-wrap td{padding:8px;font-size:12.5px;vertical-align:middle}
+.tbl-wrap td:nth-child(3){min-width:200px;line-height:1.35}
+.tbl-wrap .dept-row td{text-align:left!important;width:auto!important;min-width:0!important}
+.tbl-wrap td.c,.tbl-wrap th.c{text-align:right}
+.mq-in{width:76px}
+.block-btn{white-space:nowrap}
+@media(max-width:1100px){
+  .tbl-wrap{overflow:auto}
+  .tbl-wrap table{min-width:980px}
+}
+@media(max-width:479px){
+  .stats-row>*:last-child:nth-child(odd){grid-column:1/-1}
+  nav{padding:0 .75rem}
+  .nav-brand-name{font-size:14px;white-space:nowrap}
+  .nav-brand-tag{display:none}
+}
+@media(max-width:799px){
+  .main-wrap{padding:1rem .75rem 4rem}
+  .banner{font-size:12.5px;padding:9px 12px}
+  .tbl-wrap{max-height:calc(100vh - 80px)}
+}
+.tbl-wrap td.dup-name{color:#c0392b!important;font-weight:800!important}
+/* ── DEPARTMENT-WISE LIST, COLOURED ROWS ── */
+.tbl-wrap.t-navy{border-color:#d5dde8}
+.tbl-wrap.t-navy th{background:#eef2f8;color:var(--navy);border-bottom:1.5px solid #d5dde8}
+.tbl-wrap th:nth-child(1),.tbl-wrap td:nth-child(1){width:38px;text-align:center}
+.tbl-wrap th:nth-child(2),.tbl-wrap td:nth-child(2){width:96px}
+.tbl-wrap th:nth-child(3),.tbl-wrap td:nth-child(3){min-width:240px;line-height:1.35}
+.tbl-wrap th:nth-child(4),.tbl-wrap td:nth-child(4),.tbl-wrap th:nth-child(5),.tbl-wrap td:nth-child(5){width:90px;text-align:right;white-space:nowrap}
+.tbl-wrap th:nth-child(6),.tbl-wrap td:nth-child(6),.tbl-wrap th:nth-child(7),.tbl-wrap td:nth-child(7){width:96px;text-align:center;white-space:nowrap}
+.tbl-wrap th:nth-child(8),.tbl-wrap td:nth-child(8){width:130px;text-align:center}
+.tbl-wrap th:nth-child(9),.tbl-wrap td:nth-child(9){width:100px;text-align:center}
+.tbl-wrap tr.row-red td{background:#fdeaea}
+.tbl-wrap tr.row-gray td{background:#fff6cf}
+.tbl-wrap tr.row-green td{background:#e6f6ea}
+.tbl-wrap tr.row-purple td{background:#f1eafc}
+.tbl-wrap tr.row-red td:first-child{box-shadow:inset 4px 0 0 #c0392b}
+.tbl-wrap tr.row-gray td:first-child{box-shadow:inset 4px 0 0 #e0a800}
+.tbl-wrap tr.row-green td:first-child{box-shadow:inset 4px 0 0 #2f9e58}
+.tbl-wrap tr.row-purple td:first-child{box-shadow:inset 4px 0 0 #7c4dcc}
+.tbl-wrap tr.row-red:hover td{background:#fbdcdc}.tbl-wrap tr.row-gray:hover td{background:#ffefae}.tbl-wrap tr.row-green:hover td{background:#d6efdd}
+.dept-cnt{font-weight:500;color:var(--text3);letter-spacing:0}
+.po-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 18px;padding:11px 16px;background:var(--navy);color:#fff;border-radius:var(--r);font-size:13px}
+.po-total strong{color:#ffb04d}
 </style>
 </head>
 <body>
@@ -351,7 +441,7 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
         <span>Reading tab:</span><span class="tab-name" id="tab-display"></span>
       </div>
-      <button class="tab-chg-btn" type="button" onclick="toggleTabEditor()">✏ Change tab</button>
+      <div style="display:flex;gap:6px"><button class="tab-chg-btn" type="button" onclick="toggleTabEditor()">✏ Change tab</button><button class="tab-chg-btn" type="button" onclick="toggleSetupCard()">⚙ Setup</button></div>
     </div>
     <div class="tab-editor" id="tab-editor">
       <div style="font-size:12px;font-weight:600;color:#92400e">Enter exact tab name (case-sensitive):</div>
@@ -380,10 +470,10 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
 
       <!-- Setup Cards -->
       <!-- Card 1: Google Sheets API Key -->
-      <div class="api-setup-card" id="setup-card" style="margin-bottom:10px">
+      <div class="api-setup-card" id="setup-card" style="display:none;margin-bottom:10px">
         <div class="api-setup-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          Step 1 — Google Sheets API Key (required to sync data)
+          Advanced Setup — Google Sheets API Key (optional, only if normal sync fails)
         </div>
         <ol class="api-setup-steps">
           <li>Go to <strong>console.cloud.google.com</strong> → Create project (or select existing)</li>
@@ -432,9 +522,17 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
             Filter & Generate Purchase Order
           </div>
           <div class="filter-grid">
-            <div><span class="filter-lbl">Brand</span><select id="f-brand" onchange="resetPO()" disabled><option value="">All brands</option></select></div>
-            <div><span class="filter-lbl">Group / Section</span><select id="f-section" onchange="resetPO()" disabled><option value="">All sections</option></select></div>
-            <div><span class="filter-lbl">Department</span><select id="f-dept" onchange="resetPO()" disabled><option value="">All depts</option></select></div>
+            <div><span class="filter-lbl">Brand</span><select id="f-brand" onchange="refreshDeptOptions();refreshVendorOptions();resetPO()" disabled><option value="">All brands</option></select></div>
+            <div><span class="filter-lbl">Group / Section</span><select id="f-section" onchange="refreshDeptOptions();refreshVendorOptions();resetPO()" disabled><option value="">All sections</option></select></div>
+            <div class="ms-wrap" id="dept-ms"><span class="filter-lbl">Department</span>
+              <button type="button" class="ms-btn" id="f-dept-btn" onclick="toggleDeptMenu(event)" disabled><span id="f-dept-txt">All depts</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <div class="ms-menu" id="dept-menu" style="display:none" onclick="event.stopPropagation()">
+                <input id="dept-search" type="text" placeholder="Search department…" oninput="renderDeptMenu()">
+                <div class="ms-actions"><button type="button" onclick="deptSelectAll()">Select all</button><button type="button" onclick="deptClear()">Clear</button></div>
+                <div class="ms-list" id="dept-list"></div>
+              </div>
+            </div>
+            <div><span class="filter-lbl">Vendor</span><select id="f-vendor" onchange="resetPO()" disabled><option value="">All vendors</option></select></div>
             <div><span class="filter-lbl">Item Search</span><input id="f-search" type="text" placeholder="Search item name…" oninput="resetPO()" disabled></div>
             <div><span class="filter-lbl">Item Code</span><input id="f-code" type="text" placeholder="Search code…" oninput="resetPO()" disabled></div>
             <div style="display:flex;flex-direction:column;justify-content:flex-end">
@@ -446,7 +544,6 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
           </div>
           <div class="toggle-row">
             <label class="toggle-lbl"><input type="checkbox" id="chk-po-only" onchange="resetPO()"> Show only items requiring PO</label>
-            <label class="toggle-lbl"><input type="checkbox" id="chk-blocked" onchange="resetPO()"> Include blocked items (shown separately)</label>
           </div>
         </div>
       </div>
@@ -464,15 +561,16 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 Export Excel
               </button>
-              <button class="btn-pdf" type="button" onclick="exportPDF()">
+              <button class="btn-pdf" id="btn-pdf" type="button" onclick="exportPDF()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 Export PDF
               </button>
             </div>
           </div>
+          <div class="mq-bar" id="mq-bar"><span id="mq-summary">Enter <strong>Manual Order Qty</strong> against the items you want to order (optional) — Export PDF and Export Excel are always available.</span><button type="button" id="mq-clear" onclick="clearManualQty()" style="display:none">Clear quantities</button></div>
           <div class="legend">
             <span><span class="ldot red"></span> Out of stock (order now)</span>
-            <span><span class="ldot gray"></span> Low stock (order soon)</span>
+            <span><span class="ldot gray" style="background:#e0a800"></span> Low stock (order soon)</span>
             <span><span class="ldot purple"></span> Blocked — verify</span>
             <span><span class="ldot green"></span> Sufficient</span>
           </div>
@@ -522,6 +620,7 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
               <button type="button" onclick="clearAllBlocked()" style="padding:7px 14px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd);font-size:12px">Clear All (Local)</button>
             </div>
           </div>
+          <input id="blocked-filter" type="text" placeholder="Search blocked SKU by code, name, brand…" oninput="renderBlockedList()" style="margin-bottom:10px;font-size:12px">
           <div id="blocked-list-container" class="blocked-list"></div>
         </div>
       </div>
@@ -534,134 +633,105 @@ tbody tr:hover td{background:rgba(26,46,74,.025)}
 <!-- HIDDEN APPS SCRIPT CODE (for copy) -->
 <textarea id="gas-code" style="position:absolute;left:-9999px;top:0" readonly>
 // ═══════════════════════════════════════════════════════
-// Sewa Gift Palace — Block SKU Apps Script
+// Sewa Gift Palace — Block SKU Apps Script (v2)
 // Deploy as Web App: Execute as Me, Anyone can access
+// Block   -> appends the Item Code as a new row at the bottom of Blocked_SKU (column A)
+// Unblock -> removes that Item Code from Blocked_SKU
+// The IMS "Blocked" column is only written when it is NOT a formula.
 // ═══════════════════════════════════════════════════════
 
-var SHEET_ID      = "1pKJ3vBepekFkTcD8FkszVEfozFMs-0QchHtLcKsy7b8";
-var BLOCKED_TAB   = "Blocked_SKU";
-var IMS_TAB       = "Inventory Manag. (IMS)_2026";
+var SHEET_ID    = "1pKJ3vBepekFkTcD8FkszVEfozFMs-0QchHtLcKsy7b8";
+var BLOCKED_TAB = "Blocked_SKU";
+var IMS_TAB     = "Inventory Manag. (IMS)_2026";
 
-function doGet(e) {
-  return handleRequest(e);
+function doGet(e)  { return handleRequest(e); }
+function doPost(e) { return handleRequest(e); }
+
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doPost(e) {
-  return handleRequest(e);
+// last row that really has a value in column A
+function lastRowA_(sh) {
+  var max = sh.getLastRow();
+  if (max < 1) return 0;
+  var vals = sh.getRange(1, 1, max, 1).getValues();
+  for (var i = vals.length - 1; i >= 0; i--) {
+    if (String(vals[i][0]).trim() !== "") return i + 1;
+  }
+  return 0;
+}
+
+function setImsBlocked_(ss, code, value) {
+  try {
+    var ims = ss.getSheetByName(IMS_TAB);
+    if (!ims) return;
+    var f = ims.getRange("A:A").createTextFinder(code).matchEntireCell(true).findNext();   // fast, no full-column read
+    if (!f) return;
+    var cell = ims.getRange(f.getRow(), 2);
+    if (!cell.getFormula()) cell.setValue(value);   // never overwrite a formula
+  } catch (e) {}
 }
 
 function handleRequest(e) {
-  var headers = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Content-Type": "application/json"
-  };
-
   try {
-    var params = e.parameter || {};
+    var params = (e && e.parameter) || {};
     var action = params.action || "ping";
+    if (action === "ping") return out_({ok:true, msg:"Connected to Sewa PO Script"});
 
-    if (action === "ping") {
-      return ContentService.createTextOutput(JSON.stringify({ok:true,msg:"Connected to Sewa PO Script"}))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
+    var code = String(params.itemCode || "").trim();
     var ss = SpreadsheetApp.openById(SHEET_ID);
 
-    if (action === "block") {
-      var itemCode = params.itemCode;
-      var itemName = params.itemName || "";
-      var brand    = params.brand || "";
-      var dept     = params.dept  || "";
-      if (!itemCode) throw new Error("itemCode is required");
-
-      var blockedSheet = ss.getSheetByName(BLOCKED_TAB);
-      if (!blockedSheet) {
-        blockedSheet = ss.insertSheet(BLOCKED_TAB);
-        blockedSheet.appendRow(["Item Code","Item Name","Brand","Department","Blocked By","Blocked Date"]);
-      }
-
-      // Check for duplicate
-      var data = blockedSheet.getDataRange().getValues();
-      for (var i = 1; i < data.length; i++) {
-        if (String(data[i][0]).trim() === String(itemCode).trim()) {
-          return ContentService.createTextOutput(JSON.stringify({ok:true,msg:"Already blocked",duplicate:true}))
-            .setMimeType(ContentService.MimeType.JSON);
-        }
-      }
-
-      // Add new row
-      blockedSheet.appendRow([
-        itemCode, itemName, brand, dept,
-        "PO Creator App",
-        new Date().toLocaleDateString("en-IN")
-      ]);
-
-      // Also update IMS Blocked column
-      var imsSheet = ss.getSheetByName(IMS_TAB);
-      if (imsSheet) {
-        var imsData = imsSheet.getDataRange().getValues();
-        for (var r = 1; r < imsData.length; r++) {
-          if (String(imsData[r][0]).trim() === String(itemCode).trim()) {
-            imsSheet.getRange(r + 1, 2).setValue("BLOCK");
-            break;
-          }
-        }
-      }
-
-      return ContentService.createTextOutput(JSON.stringify({ok:true,msg:"Blocked successfully"}))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (action === "unblock") {
-      var itemCode = params.itemCode;
-      if (!itemCode) throw new Error("itemCode is required");
-
-      var blockedSheet = ss.getSheetByName(BLOCKED_TAB);
-      if (blockedSheet) {
-        var data = blockedSheet.getDataRange().getValues();
-        for (var i = data.length - 1; i >= 1; i--) {
-          if (String(data[i][0]).trim() === String(itemCode).trim()) {
-            blockedSheet.deleteRow(i + 1);
-          }
-        }
-      }
-
-      // Update IMS
-      var imsSheet = ss.getSheetByName(IMS_TAB);
-      if (imsSheet) {
-        var imsData = imsSheet.getDataRange().getValues();
-        for (var r = 1; r < imsData.length; r++) {
-          if (String(imsData[r][0]).trim() === String(itemCode).trim()) {
-            imsSheet.getRange(r + 1, 2).setValue("OK");
-            break;
-          }
-        }
-      }
-
-      return ContentService.createTextOutput(JSON.stringify({ok:true,msg:"Unblocked successfully"}))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-
     if (action === "list") {
-      var blockedSheet = ss.getSheetByName(BLOCKED_TAB);
-      if (!blockedSheet) return ContentService.createTextOutput(JSON.stringify({ok:true,items:[]}))
-        .setMimeType(ContentService.MimeType.JSON);
-      var data = blockedSheet.getDataRange().getValues();
+      var sh0 = ss.getSheetByName(BLOCKED_TAB);
       var items = [];
-      for (var i = 1; i < data.length; i++) {
-        if (data[i][0]) items.push({code:data[i][0],name:data[i][1],brand:data[i][2],dept:data[i][3],date:data[i][5]});
+      if (sh0) {
+        var n = lastRowA_(sh0);
+        var v = n ? sh0.getRange(1, 1, n, 1).getValues() : [];
+        for (var i = 0; i < v.length; i++) {
+          var c = String(v[i][0]).trim();
+          if (c && /^[0-9A-Za-z\-_.]+$/.test(c) && c.toLowerCase() !== "item code") items.push({code:c});
+        }
       }
-      return ContentService.createTextOutput(JSON.stringify({ok:true,items:items}))
-        .setMimeType(ContentService.MimeType.JSON);
+      return out_({ok:true, items:items});
+    }
+
+    if (!code) throw new Error("itemCode is required");
+    var lock = LockService.getScriptLock();
+    lock.waitLock(25000);
+    try {
+      var sh = ss.getSheetByName(BLOCKED_TAB) || ss.insertSheet(BLOCKED_TAB);
+
+      if (action === "block") {
+        var n2 = lastRowA_(sh);
+        var col = n2 ? sh.getRange(1, 1, n2, 1).getValues() : [];
+        for (var k = 0; k < col.length; k++) {
+          if (String(col[k][0]).trim() === code) return out_({ok:true, duplicate:true, msg:"Already in Blocked_SKU"});
+        }
+        var value = /^[0-9]+$/.test(code) ? Number(code) : code;   // numeric like the existing rows
+        sh.getRange(n2 + 1, 1).setValue(value);                     // one SKU per row, appended below the last entry
+        setImsBlocked_(ss, code, "BLOCK");
+        return out_({ok:true, msg:"Added to Blocked_SKU", row:n2 + 1});
+      }
+
+      if (action === "unblock") {
+        var n3 = lastRowA_(sh);
+        if (n3) {
+          var col3 = sh.getRange(1, 1, n3, 1).getValues();
+          for (var j = col3.length - 1; j >= 0; j--) {
+            if (String(col3[j][0]).trim() === code) sh.deleteRow(j + 1);
+          }
+        }
+        setImsBlocked_(ss, code, "OK");
+        return out_({ok:true, msg:"Removed from Blocked_SKU"});
+      }
+    } finally {
+      lock.releaseLock();
     }
 
     throw new Error("Unknown action: " + action);
-
-  } catch(err) {
-    return ContentService.createTextOutput(JSON.stringify({ok:false,error:err.message}))
-      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return out_({ok:false, error:err.message});
   }
 }
 </textarea>
@@ -681,12 +751,37 @@ var USERS = [
 var C = {
   CODE:0, BLOCKED:1, BRAND:2, SECTION:3, DEPT:4, NAME:5,
   RSP:6, MAX_LVL:7, SALE90:8,
-  ADD_SALE_7D:9,
-  AVG_DAILY:10, LEAD:11, SAFETY:12,
-  DAY_START:13, DAY_END:43,
-  LAST_STOCK:44,
-  REORDER:45
+  AVG_DAILY:9, LEAD:10, SAFETY:11,
+  DAY_START:12, DAY_END:42,
+  LAST_STOCK:43,   // "Last date Stock" (col AR)
+  TRIGGER:44,      // "Re-order qty" (col AS) - decides WHICH items need a PO (unchanged)
+  REORDER:46,      // Order qty = "(Sales-Based Inventory) Reorder Policy" (col AU) - pre-calculated by sheet
+  VENDOR:48,       // "Vendor name" (col AW)
+  CP:49,           // "CP" cost price (col AX)
+  POLICY:46        // "(Sales-Based Inventory) Reorder Policy" (col AU)
 };
+// Find columns by header name so a moved/inserted sheet column can never shift the data
+function mapColumns(hdr) {
+  if (!hdr) return;
+  var h = hdr.map(function(x){ return String(x||"").trim().toLowerCase(); });
+  function find(fn){ for (var i=0;i<h.length;i++){ if (fn(h[i])) return i; } return -1; }
+  var m = {
+    BLOCKED:   find(function(x){return x==="blocked";}),
+    BRAND:     find(function(x){return x==="brand";}),
+    SECTION:   find(function(x){return x.indexOf("group")===0;}),
+    DEPT:      find(function(x){return x==="item department";}),
+    NAME:      find(function(x){return x==="item name";}),
+    RSP:       find(function(x){return x==="rsp";}),
+    MAX_LVL:   find(function(x){return x.indexOf("max level")===0;}),
+    LAST_STOCK:find(function(x){return x.indexOf("last date stock")===0;}),
+    TRIGGER:   find(function(x){return x.indexOf("re-order qty")===0||x.indexOf("reorder qty")===0;}),
+    REORDER:   find(function(x){return x.indexOf("(sales-based")===0||x.indexOf("sales-based")>=0||x.indexOf("reorder policy")>=0;}),
+    VENDOR:    find(function(x){return x.indexOf("vendor name")===0;}),
+    CP:        find(function(x){return x==="cp"||x.indexOf("cost price")===0||x==="cp (rs.)"||x==="cp price";}),
+    POLICY:    find(function(x){return x.indexOf("(sales-based")===0||x.indexOf("sales-based")>=0||x.indexOf("reorder policy")>=0;})
+  };
+  for (var k in m) { if (m[k] >= 0) C[k] = m[k]; }
+}
 
 // ── STATE ────────────────────────────────────────────────────────────
 var currentUser = null;
@@ -694,8 +789,48 @@ var csvRows     = null;
 var currentPO   = null;
 var syncTimer   = null;
 var activeTab   = IMS_TAB;
-var gasUrl      = localStorage.getItem("sewa_gas_url") || "";
+var DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyI5DbLk9F1yyY7-VbSaK56jLgkL_Tp7n0SOXC6rnQoNjLwaA2x8JiWLRB82lU4wacuYw/exec";   // built in: Block works for every login with no setup
+var gasUrl      = localStorage.getItem("sewa_gas_url") || DEFAULT_GAS_URL;
 var blockedSkus = JSON.parse(localStorage.getItem("sewa_blocked_skus")||"{}");
+var sheetBlocked = {};   // rebuilt from the "Blocked" column of the sheet on every sync
+function isBlockFlag(v){ v=String(v||"").trim().toUpperCase(); return v==="BLOCK"||v==="BLOCKED"; }
+function rebuildSheetBlocked(){
+  sheetBlocked = {};
+  if (!csvRows) return;
+  for (var i=1;i<csvRows.length;i++){
+    var r=csvRows[i]; if(!r) continue;
+    if (isBlockFlag(r[C.BLOCKED])) {
+      var code=String(r[C.CODE]||"").trim(); if(!code) continue;
+      sheetBlocked[code]={code:code,name:r[C.NAME]||"",brand:r[C.BRAND]||"",dept:r[C.DEPT]||"",date:"Google Sheet",fromSheet:true};
+    }
+  }
+  var idx=null;
+  for (var tc in tabBlocked){
+    if(sheetBlocked[tc])continue;
+    if(!idx){idx={};for(var j=1;j<csvRows.length;j++){var q=csvRows[j];if(q)idx[String(q[C.CODE]||"").trim()]=q;}}
+    var rr=idx[tc];
+    sheetBlocked[tc]={code:tc,name:rr?(rr[C.NAME]||""):"",brand:rr?(rr[C.BRAND]||""):"",dept:rr?(rr[C.DEPT]||""):"",date:"Blocked_SKU tab",fromSheet:true};
+  }
+}
+var tabBlocked = {};   // codes found in the Blocked_SKU tab (column A)
+function loadBlockedTab(){
+  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&sheet=Blocked_SKU&t="+Date.now();
+  return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP_"+r.status);return r.text();}).then(function(t){
+    if(/^\s*<(!doctype|html)/i.test(t))throw new Error("not public");
+    var rows=parseCSV(t),m={};
+    for(var i=0;i<rows.length;i++){var c=String((rows[i]&&rows[i][0])||"").trim();if(/^[0-9A-Za-z][0-9A-Za-z\-_.]*$/.test(c)&&c.toLowerCase()!=="item code")m[c]=1;}
+    tabBlocked=m;rebuildSheetBlocked();updateBlockedBadge();
+    var hb=document.getElementById("h-blocked");if(hb)hb.textContent=blockedCount();
+    if(currentTabView==="blocked")renderBlockedList();
+  }).catch(function(){});
+}
+function allBlocked(){
+  var m={},k;
+  for (k in blockedSkus) m[k]=blockedSkus[k];
+  for (k in sheetBlocked) m[k]=sheetBlocked[k];
+  return m;
+}
+function blockedCount(){ return Object.keys(allBlocked()).length; }
 var currentTabView = "po";
 
 // ── BOOT ─────────────────────────────────────────────────────────────
@@ -718,7 +853,6 @@ document.addEventListener("DOMContentLoaded", function() {
     document.getElementById("gas-url-input").value = gasUrl;
     document.getElementById("gas-api-status").textContent = "✓ Script URL saved";
     document.getElementById("gas-api-status").className = "api-status ok";
-    document.getElementById("setup-card-2").style.display = "block";
   }
   updateBlockedBadge();
 });
@@ -760,6 +894,7 @@ function doLogin() {
 }
 function doLogout() {
   clearInterval(syncTimer);
+  manualQty={};saveMQ();
   currentUser=null;csvRows=null;currentPO=null;
   document.getElementById("login-screen").style.display="flex";
   document.getElementById("app-screen").style.display="none";
@@ -799,38 +934,59 @@ function parseCSV(text) {
 function num(v){var n=parseFloat((v||"").toString().replace(/,/g,""));return isNaN(n)?null:n;}
 
 // ── SYNC ─────────────────────────────────────────────────────────────
+function fetchViaApi(apiKey) {
+  var range = encodeURIComponent("'" + activeTab + "'!A1:AV60000");
+  var url = "https://sheets.googleapis.com/v4/spreadsheets/" + SHEET_ID +
+            "/values/" + range + "?key=" + apiKey + "&t=" + Date.now();
+  return fetch(url, {cache:"no-store"}).then(function(r) {
+    if (r.status === 400) throw new Error("BAD_RANGE");
+    if (r.status === 403) throw new Error("API_KEY_ERROR");
+    if (!r.ok) throw new Error("HTTP_" + r.status);
+    return r.json();
+  }).then(function(data) { return data.values || []; });
+}
+// No API key needed: reads the sheet directly via its "Anyone with link can view" share
+function fetchViaShare() {
+  var url = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+            "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(activeTab) + "&t=" + Date.now();
+  return fetch(url, {cache:"no-store"}).then(function(r) {
+    if (!r.ok) throw new Error("HTTP_" + r.status);
+    return r.text();
+  }).then(function(text) {
+    if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("SHEET_NOT_PUBLIC");
+    return parseCSV(text);
+  });
+}
 function syncSheet() {
   setSyncStatus("loading");
   document.getElementById("sync-icon").classList.add("spin");
   document.getElementById("btn-sync").disabled = true;
 
-  var apiKey = SHEETS_API_KEY;
-  if (!apiKey) {
-    // No API key — show setup modal
-    document.getElementById("sync-icon").classList.remove("spin");
-    document.getElementById("btn-sync").disabled = false;
-    setSyncStatus("err");
-    document.getElementById("error-card").style.display = "block";
-    return;
-  }
+  var first = SHEETS_API_KEY
+    ? fetchViaApi(SHEETS_API_KEY).catch(function(e) {
+        if (e.message === "BAD_RANGE") throw e;
+        return fetchViaShare();
+      })
+    : fetchViaShare();
 
-  // Google Sheets API v4 — works directly with "Anyone with link can view"
-  // No CSV publish needed, no CORS issues
-  var range = encodeURIComponent("'" + activeTab + "'!A1:AV60000");
-  var url = "https://sheets.googleapis.com/v4/spreadsheets/" + SHEET_ID +
-            "/values/" + range + "?key=" + apiKey + "&t=" + Date.now();
-
-  fetch(url, {cache:"no-store"})
-    .then(function(r) {
-      if (r.status === 400) throw new Error("BAD_RANGE");
-      if (r.status === 403) throw new Error("API_KEY_ERROR");
-      if (!r.ok) throw new Error("HTTP_" + r.status);
-      return r.json();
-    })
-    .then(function(data) {
-      if (!data.values || data.values.length < 5) throw new Error("NO_DATA");
-      // data.values is already a 2D array — same format as csvRows
-      csvRows = data.values;
+  first
+    .then(function(rows) {
+      if (!rows || rows.length < 5) throw new Error("NO_DATA");
+      // Keep only real SKUs: item code in column A must be non-blank, and each code counts once
+      var seenCodes = {}, clean = [rows[0]];
+      for (var ri=1; ri<rows.length; ri++) {
+        var rr = rows[ri]; if (!rr) continue;
+        var cd = String(rr[0]||"").trim();
+        if (!cd || seenCodes.hasOwnProperty(cd)) continue;
+        seenCodes[cd] = 1; clean.push(rr);
+      }
+      csvRows = clean;
+      mapColumns(rows[0]);
+      rebuildSheetBlocked();
+      updateBlockedBadge();
+      flushPendingBlocks();
+      loadBlockedTab();
+      if (currentTabView==="blocked") renderBlockedList();
       document.getElementById("error-card").style.display = "none";
       populateFilters();
       setSyncStatus("ok");
@@ -839,16 +995,15 @@ function syncSheet() {
       document.getElementById("sync-icon").classList.remove("spin");
       document.getElementById("btn-sync").disabled = false;
       updateHeroStats();
-      showToast("✓ Synced " + (data.values.length-1).toLocaleString("en-IN") + " SKUs from Google Sheet", "success");
     })
     .catch(function(e) {
       document.getElementById("sync-icon").classList.remove("spin");
       document.getElementById("btn-sync").disabled = false;
       var msg = e.message;
-      if (msg === "API_KEY_ERROR") {
-        setSyncStatus("err", "API key is invalid or Sheets API not enabled.");
-      } else if (msg === "BAD_RANGE") {
+      if (msg === "BAD_RANGE") {
         setSyncStatus("err", "Tab name not found. Click 'Change tab' to update.");
+      } else if (msg === "SHEET_NOT_PUBLIC" || msg === "HTTP_401" || msg === "HTTP_403") {
+        setSyncStatus("err", "Sheet not readable. Share it as 'Anyone with the link can view', or add an API key below.");
       } else {
         setSyncStatus("err", "Sync failed: " + msg);
       }
@@ -859,11 +1014,11 @@ function setSyncStatus(type, msg) {
   var el = document.getElementById("sync-status");
   if (type === "loading") {
     el.className = "s-loading";
-    el.innerHTML = '<span class="s-dot loading"></span> Syncing from Google Sheet (Sheets API)…';
+    el.innerHTML = '<span class="s-dot loading"></span> Syncing from Google Sheet…';
   } else if (type === "ok") {
-    var tot = csvRows ? csvRows.length - 1 : 0;
+    var tot = csvRows ? csvRows.length - 1 : 0;   // = unique non-blank item codes in column A
     el.className = "s-ok";
-    el.innerHTML = '<span class="s-dot ok"></span> Live &nbsp;·&nbsp; ' + tot.toLocaleString("en-IN") + " SKUs &nbsp;·&nbsp; Google Sheets API";
+    el.innerHTML = '<span class="s-dot ok"></span> Live &nbsp;·&nbsp; ' + tot.toLocaleString("en-IN") + " SKUs &nbsp;·&nbsp; Google Sheets";
   } else {
     el.className = "s-err";
     el.innerHTML = '<span class="s-dot err"></span> ' + (msg || "Sync failed — set your API key below");
@@ -876,12 +1031,12 @@ function updateHeroStats() {
     var r=csvRows[i];if(!r)continue;
     var bl=(r[C.BLOCKED]||"").trim().toUpperCase();
     if(bl==="BLOCK"||bl==="BLOCKED")continue;
-    var reorder=num(r[C.REORDER]);
-    if(reorder!==null&&reorder>0)needCount++;
+    var trig=num(r[C.TRIGGER]);
+    if(trig!==null&&trig>0)needCount++;
   }
   document.getElementById("h-total").textContent=(csvRows.length-1).toLocaleString("en-IN");
   document.getElementById("h-need").textContent=needCount.toLocaleString("en-IN");
-  document.getElementById("h-blocked").textContent=Object.keys(blockedSkus).length;
+  document.getElementById("h-blocked").textContent=blockedCount();
   document.getElementById("hero-stats").style.display="flex";
 }
 
@@ -889,7 +1044,7 @@ function updateHeroStats() {
 function toggleTabEditor(){var ed=document.getElementById("tab-editor");ed.style.display=ed.style.display==="none"?"block":"none";if(ed.style.display==="block")document.getElementById("tab-input").value=activeTab;}
 function setTabHint(n){document.getElementById("tab-input").value=n;}
 function applyTab(){var v=(document.getElementById("tab-input").value||"").trim();if(!v)return;activeTab=v;document.getElementById("tab-display").textContent=activeTab;document.getElementById("tab-editor").style.display="none";csvRows=null;resetPO();syncSheet();}
-function toggleSetupCard(){var c=document.getElementById("setup-card");c.style.display=c.style.display==="none"?"block":"none";}
+function toggleSetupCard(){var c=document.getElementById("setup-card"),c2=document.getElementById("setup-card-2");var show=c.style.display==="none";c.style.display=show?"block":"none";c2.style.display=show?"block":"none";}
 
 // ── GAS SETUP ────────────────────────────────────────────────────────
 function saveSheetsApiKey() {
@@ -914,8 +1069,6 @@ function saveSheetsApiKey() {
       statusEl.textContent = "✓ API key saved and verified!";
       statusEl.className = "api-status ok";
       showToast("✓ API key saved! Syncing data now…","success");
-      // Show step 2 card
-      document.getElementById("setup-card-2").style.display = "block";
       // Auto sync
       setTimeout(syncSheet, 500);
     })
@@ -942,6 +1095,7 @@ function saveGasUrl() {
         statusEl.textContent="✓ Connected successfully: "+data.msg;
         statusEl.className="api-status ok";
         showToast("Google Apps Script connected! Block feature is ready.","success");
+        flushPendingBlocks();
       } else {
         statusEl.textContent="✗ Error: "+(data.error||"Unknown error");
         statusEl.className="api-status err";
@@ -965,17 +1119,103 @@ function copyGasCode(){
 // ── FILTERS ──────────────────────────────────────────────────────────
 function populateFilters(){
   if(!csvRows||csvRows.length<2)return;
-  var brands={},sections={},depts={};
+  var brands={},sections={};
   for(var i=1;i<csvRows.length;i++){
     var r=csvRows[i];if(!r)continue;
     if(r[C.BRAND]&&r[C.BRAND].trim())brands[r[C.BRAND].trim()]=1;
     if(r[C.SECTION]&&r[C.SECTION].trim())sections[r[C.SECTION].trim()]=1;
-    if(r[C.DEPT]&&r[C.DEPT].trim())depts[r[C.DEPT].trim()]=1;
   }
   fillSel("f-brand",Object.keys(brands).sort());
   fillSel("f-section",Object.keys(sections).sort());
-  fillSel("f-dept",Object.keys(depts).sort());
-  ["f-brand","f-section","f-dept","f-search","f-code","btn-gen"].forEach(function(id){document.getElementById(id).disabled=false;});
+  refreshDeptOptions();
+  refreshVendorOptions();
+  ["f-brand","f-section","f-dept-btn","f-vendor","f-search","f-code","btn-gen"].forEach(function(id){document.getElementById(id).disabled=false;});
+}
+// ── Department multi-select (checkboxes) ──
+var deptOptions=[], selDepts={};   // selDepts: {DEPT NAME: true}; nothing ticked = all departments
+function selectedDeptList(){return Object.keys(selDepts);}
+function deptMatches(rowDept){
+  var k=Object.keys(selDepts);if(!k.length)return true;
+  return !!selDepts[(rowDept||"").trim()];
+}
+function refreshDeptOptions(){
+  if(!csvRows||csvRows.length<2)return;
+  var brand=document.getElementById("f-brand").value.toUpperCase();
+  var section=document.getElementById("f-section").value.toUpperCase();
+  var d={};
+  for(var i=1;i<csvRows.length;i++){
+    var r=csvRows[i];if(!r)continue;
+    var v=(r[C.DEPT]||"").trim();if(!v)continue;
+    if(brand&&(r[C.BRAND]||"").trim().toUpperCase()!==brand)continue;
+    if(section&&(r[C.SECTION]||"").trim().toUpperCase()!==section)continue;
+    d[v]=1;
+  }
+  deptOptions=Object.keys(d).sort();
+  for(var k in selDepts){if(!d[k])delete selDepts[k];}   // drop ticks that no longer exist
+  renderDeptMenu();updateDeptBtn();
+}
+function updateDeptBtn(){
+  var k=selectedDeptList(),t=document.getElementById("f-dept-txt");
+  t.textContent=!k.length?"All depts":(k.length===1?k[0]:k.length+" departments selected");
+}
+function renderDeptMenu(){
+  var q=(document.getElementById("dept-search").value||"").trim().toLowerCase();
+  var list=document.getElementById("dept-list"),html="";
+  for(var i=0;i<deptOptions.length;i++){
+    var n=deptOptions[i];
+    if(q&&n.toLowerCase().indexOf(q)<0)continue;
+    html+='<label class="ms-row"><input type="checkbox" data-i="'+i+'"'+(selDepts[n]?" checked":"")+'><span>'+n.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</span></label>';
+  }
+  list.innerHTML=html||'<div class="ms-empty">No department found</div>';
+}
+function deptChanged(){updateDeptBtn();refreshVendorOptions();resetPO();}
+function deptSelectAll(){
+  var q=(document.getElementById("dept-search").value||"").trim().toLowerCase();
+  for(var i=0;i<deptOptions.length;i++){var n=deptOptions[i];if(!q||n.toLowerCase().indexOf(q)>=0)selDepts[n]=true;}
+  renderDeptMenu();deptChanged();
+}
+function deptClear(){selDepts={};renderDeptMenu();deptChanged();}
+function toggleDeptMenu(ev){
+  ev.stopPropagation();
+  var m=document.getElementById("dept-menu");
+  m.style.display=m.style.display==="none"?"block":"none";
+  if(m.style.display==="block"){document.getElementById("dept-search").value="";renderDeptMenu();document.getElementById("dept-search").focus();}
+}
+document.addEventListener("click",function(e){
+  var m=document.getElementById("dept-menu");
+  if(m&&m.style.display!=="none"&&!document.getElementById("dept-ms").contains(e.target))m.style.display="none";
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t&&t.matches&&t.matches("#dept-list input[type=checkbox]")){
+    var n=deptOptions[Number(t.getAttribute("data-i"))];
+    if(t.checked)selDepts[n]=true;else delete selDepts[n];
+    deptChanged();
+  }
+});
+// Vendor list follows the Brand / Section / Department(s) already chosen
+function refreshVendorOptions(){
+  if(!csvRows||csvRows.length<2)return;
+  var brand=document.getElementById("f-brand").value.toUpperCase();
+  var section=document.getElementById("f-section").value.toUpperCase();
+  var sel=document.getElementById("f-vendor"),cur=sel.value,vendors={};
+  for(var i=1;i<csvRows.length;i++){
+    var r=csvRows[i];if(!r)continue;
+    var v=(r[C.VENDOR]||"").trim();if(!v)continue;
+    if(brand&&(r[C.BRAND]||"").trim().toUpperCase()!==brand)continue;
+    if(section&&(r[C.SECTION]||"").trim().toUpperCase()!==section)continue;
+    if(!deptMatches(r[C.DEPT]))continue;
+    vendors[v]=1;
+  }
+  var list=Object.keys(vendors).sort();
+  sel.innerHTML='<option value="">All vendors</option>';
+  for(var j=0;j<list.length;j++){var o=document.createElement("option");o.value=list[j];o.textContent=list[j];sel.appendChild(o);}
+  if(cur&&vendors[cur])sel.value=cur;
+}
+function poLabel(po){
+  var base=po.brand||po.section||po.dept||"";
+  if(po.vendor)return base?base+" · "+po.vendor:po.vendor;
+  return base||"All Items";
 }
 function fillSel(id,items){
   var sel=document.getElementById(id),cur=sel.value,first=sel.options[0];
@@ -985,23 +1225,65 @@ function fillSel(id,items){
 }
 function resetPO(){currentPO=null;document.getElementById("po-output").style.display="none";}
 
+
+// ── MANUAL ORDER QTY ─────────────────────────────────────────────────
+var manualQty={};
+try{manualQty=JSON.parse(sessionStorage.getItem("sewa_manual_qty")||"{}");}catch(e){manualQty={};}
+function saveMQ(){try{sessionStorage.setItem("sewa_manual_qty",JSON.stringify(manualQty));}catch(e){}}
+function mqVal(code){var v=Number(manualQty[code]);return(isNaN(v)||v<=0)?0:v;}
+function setManualQty(el){
+  var c=el.getAttribute("data-code"),v=Number(el.value);
+  if(el.value===""||isNaN(v)||v<=0){delete manualQty[c];}else{manualQty[c]=Math.floor(v);}
+  saveMQ();updateManualSummary();
+}
+function mqKey(ev){
+  if(ev.key!=="Enter")return;
+  ev.preventDefault();
+  var all=Array.prototype.slice.call(document.querySelectorAll("#po-output .mq-in"));
+  var i=all.indexOf(ev.target);if(i>=0&&all[i+1]){all[i+1].focus();all[i+1].select();}
+}
+function mqItems(){return currentPO?currentPO.items.filter(function(x){return mqVal(x.code)>0;}):[];}
+function updateManualSummary(){
+  var btn=document.getElementById("btn-pdf"),sum=document.getElementById("mq-summary"),clr=document.getElementById("mq-clear");
+  btn.style.display="flex";
+  if(!currentPO){return;}
+  var arr=mqItems(),u=0,v=0;
+  for(var i=0;i<arr.length;i++){var q=mqVal(arr[i].code);u+=q;v+=q*arr[i].rsp;}
+  if(arr.length){
+    sum.innerHTML='Manual order: <strong>'+arr.length+' item'+(arr.length===1?'':'s')+'</strong> &nbsp;·&nbsp; <strong>'+u.toLocaleString("en-IN")+' units</strong> &nbsp;·&nbsp; <strong>₹'+v.toLocaleString("en-IN")+'</strong>';
+    clr.style.display="inline-block";
+  }else{
+    sum.innerHTML='Enter <strong>Manual Order Qty</strong> against the items you want to order (optional) — Export PDF and Export Excel are always available.';
+    clr.style.display="none";
+  }
+}
+function clearManualQty(){
+  if(!Object.keys(manualQty).length)return;
+  if(!confirm("Clear all manual order quantities?"))return;
+  manualQty={};saveMQ();
+  var ins=document.querySelectorAll("#po-output .mq-in");for(var i=0;i<ins.length;i++)ins[i].value="";
+  updateManualSummary();
+}
+
 // ── GENERATE PO ──────────────────────────────────────────────────────
 function generatePO(){
   if(!csvRows)return;
   var brand=document.getElementById("f-brand").value;
   var section=document.getElementById("f-section").value;
-  var dept=document.getElementById("f-dept").value;
+  var deptSel=selectedDeptList();
+  var dept=deptSel.length===1?deptSel[0]:(deptSel.length>1?deptSel.length+" Departments":"");
+  var vendor=document.getElementById("f-vendor").value;
   var search=document.getElementById("f-search").value.trim().toLowerCase();
   var code=document.getElementById("f-code").value.trim().toLowerCase();
   var poOnly=document.getElementById("chk-po-only").checked;
-  var inclBlk=document.getElementById("chk-blocked").checked;
   var items=[],negCount=0;
 
   for(var i=1;i<csvRows.length;i++){
-    var r=csvRows[i];if(!r||r.length<46)continue;
+    var r=csvRows[i];if(!r||r.length<45)continue;
     if(brand&&(r[C.BRAND]||"").trim().toUpperCase()!==brand.toUpperCase())continue;
     if(section&&(r[C.SECTION]||"").trim().toUpperCase()!==section.toUpperCase())continue;
-    if(dept&&(r[C.DEPT]||"").trim().toUpperCase()!==dept.toUpperCase())continue;
+    if(!deptMatches(r[C.DEPT]))continue;
+    if(vendor&&(r[C.VENDOR]||"").trim().toUpperCase()!==vendor.toUpperCase())continue;
     if(search&&!(r[C.NAME]||"").toLowerCase().includes(search))continue;
     if(code&&!(r[C.CODE]||"").toLowerCase().includes(code))continue;
 
@@ -1015,14 +1297,17 @@ function generatePO(){
 
     var rsp=num(r[C.RSP])||0;
     var maxLvl=num(r[C.MAX_LVL]);
-    var stock=num(r[C.LAST_STOCK]);if(stock===null)stock=0;
+    var stockRaw=num(r[C.LAST_STOCK]);if(stockRaw===null)stockRaw=0;
+    var stock=stockRaw<0?0:stockRaw;      // negative stock is treated as 0
     var reorder=num(r[C.REORDER])||0;
-    if(stock<0)negCount++;
+    var cp=num(r[C.CP]);
+    if(stockRaw<0)negCount++;
     var hasMissing=maxLvl===null;
-    var needsPO=reorder>0;
+    var trig=num(r[C.TRIGGER])||0;
+    var needsPO=trig>0||(stockRaw<0&&maxLvl!==null&&maxLvl>0);   // negative stock counts as 0, so it is below MAX
 
     var colorTag;
-    if(isBlocked){if(!inclBlk)continue;colorTag="purple";}
+    if(isBlocked)continue;   // RULE: BLOCK items are never part of a PO
     else if(!needsPO){colorTag="green";}
     else if(stock<=0){colorTag="red";}
     else{colorTag="gray";}
@@ -1032,21 +1317,33 @@ function generatePO(){
     items.push({
       code:itemCode,name:r[C.NAME]||"",brand:r[C.BRAND]||"",
       dept:r[C.DEPT]||"",section:r[C.SECTION]||"",
-      rsp:rsp,maxLvl:maxLvl,stock:stock,reorder:reorder,
-      needsPO:needsPO,isNeg:stock<0,isBlocked:isBlocked,
+      rsp:rsp,cp:cp,maxLvl:maxLvl,stock:stock,reorder:reorder,
+      needsPO:needsPO,isNeg:stockRaw<0,isBlocked:isBlocked,
       isBlockedLocal:isBlockedLocal,isBlockedSheet:isBlockedSheet,
-      hasMissing:hasMissing,colorTag:colorTag
+      hasMissing:hasMissing,colorTag:colorTag,
+      policy:(r[C.POLICY]!==undefined?r[C.POLICY]:"")
     });
   }
-  currentPO={items:items,brand:brand,section:section,dept:dept,negCount:negCount};
+  // A-Z by item name (shown inside each department; PDF and Excel follow the same order)
+  items.sort(function(x,y){return String(x.name||'').localeCompare(String(y.name||''),'en',{numeric:true,sensitivity:'base'});});
+  currentPO={items:items,brand:brand,section:section,dept:dept,vendor:vendor,negCount:negCount};
   renderPO();
 }
 
 // ── RENDER PO ─────────────────────────────────────────────────────────
-function renderPO(){
+// Items whose name is exactly the same (ignoring case / extra spaces) -> shown in bold red
+function dupNameSet(arr){
+  var cnt={},set={};
+  for(var i=0;i<arr.length;i++){var k=String(arr[i].name||"").replace(/\s+/g," ").trim().toUpperCase();if(k)cnt[k]=(cnt[k]||0)+1;}
+  for(var n in cnt){if(cnt[n]>1)set[n]=1;}
+  return set;
+}
+function isDupName(set,name){return set[String(name||"").replace(/\s+/g," ").trim().toUpperCase()]===1;}
+function renderPO(noScroll){
   if(!currentPO)return;
   var items=currentPO.items,brand=currentPO.brand,section=currentPO.section,dept=currentPO.dept;
-  var label=brand||section||dept||"All Items";
+  var label=poLabel(currentPO);
+  var dupSet=dupNameSet(items);
   var negCount=currentPO.negCount;
   var redItems=items.filter(function(x){return x.colorTag==="red";});
   var grayItems=items.filter(function(x){return x.colorTag==="gray";});
@@ -1071,36 +1368,35 @@ function renderPO(){
   document.getElementById("stat-grid").innerHTML=shtml;
 
   var nw=document.getElementById("neg-warn");
-  if(negCount>0){nw.style.display="flex";document.getElementById("neg-warn-txt").textContent=negCount+" item(s) show negative stock — verify before ordering.";}
+  if(negCount>0){nw.style.display="flex";document.getElementById("neg-warn-txt").textContent=negCount+" item(s) had negative stock — counted as 0.";}
   else{nw.style.display="none";}
 
   // Table header with Block column
-  var TH=["#","Item Code","Item Name","Dept","RSP (₹)","MAX Lvl","Last Stock","Reorder Qty","Value (₹)","Action"];
+  var TH=["#","Item Code","Item Name","RSP (₹)","CP (₹)","Last Stock","Order Quantity","Manual Order Qty","Action"];
   var thRow="<tr>";
   for(var ti=0;ti<TH.length;ti++){
-    var align=ti>=4&&ti<9?"r":ti===9?"c":"";
+    var align=(ti===3||ti===4)?"r":ti>=5?"c":"";
     thRow+='<th class="'+align+'">'+TH[ti]+"</th>";
   }
   thRow+="</tr>";
 
-  function buildTable(arr,tag){
+  function buildTable(arr){
     if(!arr.length)return"";
     var groups={},html="",sno=1;
     for(var ai=0;ai<arr.length;ai++){var it=arr[ai],d=it.dept||"OTHER";if(!groups[d])groups[d]=[];groups[d].push(it);}
     var depts=Object.keys(groups).sort();
     for(var di=0;di<depts.length;di++){
       var dn=depts[di];
-      html+='<tr class="dept-row"><td colspan="10">▸ '+dn+"</td></tr>";
+      html+='<tr class="dept-row"><td colspan="9">▸ '+dn+" <span class=\"dept-cnt\">("+groups[dn].length+")</span></td></tr>";
       var gi=groups[dn];
       for(var k=0;k<gi.length;k++){
         var it=gi[k];
-        var val=it.reorder*it.rsp;
-        var negCls=it.isNeg?" neg-val":"";
+        var negCls="";
+        var rowCls="row-"+it.colorTag;
         var blkTag=it.isBlocked?'<span class="blk-tag">BLOCKED</span>':"";
         var warnTag=it.hasMissing?'<span class="warn-tag">⚠ Missing MAX</span>':"";
-        var qtyCls="qty-"+tag;
         // Block button
-        var isAlreadyBlocked=it.isBlocked||blockedSkus.hasOwnProperty(it.code);
+        var isAlreadyBlocked=it.isBlocked||blockedSkus.hasOwnProperty(it.code)||sheetBlocked.hasOwnProperty(it.code);
         var blockBtnHtml;
         if(isAlreadyBlocked){
           blockBtnHtml='<button class="block-btn blocked-done" type="button" disabled>'+
@@ -1115,16 +1411,15 @@ function renderPO(){
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>'+
             'Block</button>';
         }
-        html+='<tr>'+
+        html+='<tr class="'+rowCls+'">'+
           '<td class="c" style="color:var(--text3);font-size:11px">'+(sno++)+'</td>'+
           '<td class="code-cell">'+it.code+'</td>'+
-          '<td>'+it.name+blkTag+warnTag+'</td>'+
-          '<td style="font-size:11px;color:var(--text3)">'+it.dept+'</td>'+
+          '<td'+(isDupName(dupSet,it.name)?' class="dup-name" title="Duplicate product name"':'')+'>'+it.name+blkTag+warnTag+'</td>'+
           '<td class="r">₹'+it.rsp.toLocaleString("en-IN")+'</td>'+
-          '<td class="r" style="color:var(--text2)">'+(it.maxLvl!==null?it.maxLvl:"—")+'</td>'+
+          '<td class="r" style="color:var(--text2)">'+(it.cp!==null&&it.cp!==undefined?"₹"+it.cp.toLocaleString("en-IN"):"—")+'</td>'+
           '<td class="c'+negCls+'">'+it.stock+'</td>'+
-          '<td class="r '+qtyCls+'">'+it.reorder+'</td>'+
-          '<td class="r '+qtyCls+'">₹'+val.toLocaleString("en-IN")+'</td>'+
+          '<td class="c" style="font-weight:700">'+it.reorder+'</td>'+
+          '<td class="c"><input class="mq-in" type="number" min="0" step="1" inputmode="numeric" data-code="'+String(it.code).replace(/"/g,"&quot;")+'" value="'+(mqVal(it.code)||"")+'" oninput="setManualQty(this)" onkeydown="mqKey(event)" title="Enter your own order quantity"></td>'+
           '<td class="c">'+blockBtnHtml+'</td>'+
           '</tr>';
       }
@@ -1133,132 +1428,153 @@ function renderPO(){
   }
 
   var orderHTML="";
-  if(redItems.length){orderHTML+='<div class="banner red"><div class="bdot red"></div>Out of Stock — Order Immediately<span class="bcount">'+redItems.length+' items</span></div><div class="tbl-wrap t-red"><table><thead>'+thRow+'</thead><tbody>'+buildTable(redItems,"red")+'</tbody></table></div>';}
-  if(grayItems.length){orderHTML+='<div class="banner gray"><div class="bdot gray"></div>Low Stock — Order Soon<span class="bcount">'+grayItems.length+' items</span></div><div class="tbl-wrap t-gray"><table><thead>'+thRow+'</thead><tbody>'+buildTable(grayItems,"gray")+'</tbody></table></div>';}
-  if(needOrder.length){
-    orderHTML+='<table style="width:100%;border-collapse:collapse;margin-bottom:18px">'+
-      '<tr class="totals-row">'+
-      '<td colspan="8">Total — '+needOrder.length+' items &nbsp;·&nbsp; Blocked items excluded</td>'+
-      '<td class="r">'+totalUnits.toLocaleString("en-IN")+" units</td>"+
-      '<td class="r acc">₹'+totalRSP.toLocaleString("en-IN")+'</td>'+
-      '<td></td></tr></table>';
+  if(items.length){
+    orderHTML='<div class="tbl-wrap t-navy"><table><thead>'+thRow+'</thead><tbody>'+buildTable(items)+'</tbody></table></div>'+
+      '<div class="po-total"><span>Total — '+needOrder.length+' item'+(needOrder.length===1?'':'s')+' need ordering &nbsp;·&nbsp; Blocked items excluded</span>'+
+      '<span><strong>'+totalUnits.toLocaleString("en-IN")+'</strong> units &nbsp;·&nbsp; <strong>₹'+totalRSP.toLocaleString("en-IN")+'</strong></span></div>';
+  }else{
+    orderHTML='<div class="empty-state"><div style="font-weight:600;font-size:15px;color:var(--text2)">No items match these filters</div></div>';
   }
-  if(purpleItems.length){orderHTML+='<div class="banner purple"><div class="bdot purple"></div>Blocked Items — Verify<span class="bcount">'+purpleItems.length+' items</span></div><div style="background:var(--purple-bg);border:1px solid var(--purple-bd);border-radius:var(--r);padding:9px 14px;margin-bottom:8px;font-size:12px;color:var(--purple)">⚠ Blocked in IMS but have reorder quantities. Verify before ordering.</div><div class="tbl-wrap t-purple"><table><thead>'+thRow+'</thead><tbody>'+buildTable(purpleItems,"purple")+'</tbody></table></div>';}
-  if(!redItems.length&&!grayItems.length&&!purpleItems.length){orderHTML='<div class="empty-state empty-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#38a169"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div style="font-weight:600;font-size:15px;color:var(--green)">All stock levels are sufficient</div><div style="font-size:13px;margin-top:6px">No purchase order needed.</div></div>';}
   document.getElementById("order-section").innerHTML=orderHTML;
-
-  var okHTML="";
-  if(greenItems.length){okHTML='<div class="banner green"><div class="bdot green"></div>Sufficient Stock<span class="bcount">'+greenItems.length+' items</span></div><div class="tbl-wrap t-green"><table><thead>'+thRow+'</thead><tbody>'+buildTable(greenItems,"green")+'</tbody></table></div>';}
-  document.getElementById("ok-section").innerHTML=okHTML;
+  document.getElementById("ok-section").innerHTML="";
 
   var out=document.getElementById("po-output");
   out.style.display="block";
   out.classList.remove("fade-in");void out.offsetWidth;out.classList.add("fade-in");
-  setTimeout(function(){out.scrollIntoView({behavior:"smooth",block:"start"});},50);
+  if(!noScroll)setTimeout(function(){out.scrollIntoView({behavior:"smooth",block:"start"});},50);
+  updateManualSummary();
 }
 
 // ── BLOCK SKU ────────────────────────────────────────────────────────
+// The SKU code is appended as one new row at the bottom of the Blocked_SKU tab (via the Apps Script web app).
+// If the sheet cannot be reached right now, the SKU stays blocked on this device and is retried automatically.
+var pendingBlocks=[];
+try{pendingBlocks=JSON.parse(localStorage.getItem("sewa_pending_blocks")||"[]");}catch(e){pendingBlocks=[];}
+var pendingFlushing=false, gasHintShown=false;
+function savePending(){try{localStorage.setItem("sewa_pending_blocks",JSON.stringify(pendingBlocks));}catch(e){}}
+function writeBlockToSheet(it){
+  var url=gasUrl+"?action=block&itemCode="+encodeURIComponent(it.code)+
+    "&itemName="+encodeURIComponent(it.name||"")+"&brand="+encodeURIComponent(it.brand||"")+"&dept="+encodeURIComponent(it.dept||"");
+  var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var tm=setTimeout(function(){if(ctl)ctl.abort();},60000);
+  return fetch(url,{mode:"cors",signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json();}).then(function(d){
+    if(!d||!d.ok)throw new Error((d&&d.error)||"error");
+    return d;
+  });
+}
+function flushPendingBlocks(){
+  if(!gasUrl||!pendingBlocks.length||pendingFlushing)return;
+  pendingFlushing=true;
+  var q=pendingBlocks.slice();
+  (function next(){
+    if(!q.length){pendingFlushing=false;return;}
+    var it=q.shift();
+    writeBlockToSheet(it).then(function(){
+      pendingBlocks=pendingBlocks.filter(function(x){return x.code!==it.code;});savePending();next();
+    }).catch(function(){pendingFlushing=false;});
+  })();
+}
 function blockSKU(code, name, brand, dept, btnEl) {
   if (!code) { showToast("Item code is missing — cannot block this SKU","error"); return; }
-  if (blockedSkus.hasOwnProperty(code)) { showToast("This SKU is already blocked","warning"); return; }
+  if (blockedSkus.hasOwnProperty(code)||sheetBlocked.hasOwnProperty(code)) { showToast("This SKU is already blocked","warning"); return; }
 
-  // Immediately update UI
+  // Button feedback
   btnEl.className="block-btn blocking";
   btnEl.innerHTML='<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10"/></svg> Blocking…';
   btnEl.disabled=true;
 
-  // Save to local state
-  blockedSkus[code]={code:code,name:name,brand:brand,dept:dept,date:new Date().toLocaleDateString("en-IN")};
-  localStorage.setItem("sewa_blocked_skus",JSON.stringify(blockedSkus));
-  updateBlockedBadge();
-
-  // Try to write to Google Sheet via Apps Script
-  if (gasUrl) {
-    var url=gasUrl+"?action=block&itemCode="+encodeURIComponent(code)+
-      "&itemName="+encodeURIComponent(name)+
-      "&brand="+encodeURIComponent(brand)+
-      "&dept="+encodeURIComponent(dept);
-    fetch(url,{mode:"cors"})
-      .then(function(r){return r.json();})
-      .then(function(data){
-        if(data.ok){
-          if(data.duplicate){showToast("SKU "+code+" already in Blocked_SKU sheet","info");}
-          else{showToast("✓ SKU "+code+" blocked & added to Blocked_SKU sheet","success",5000);}
-        }else{
-          showToast("Saved locally but sheet write failed: "+(data.error||"error"),"warning",5000);
-        }
-      })
-      .catch(function(){
-        showToast("Saved locally. Sheet sync failed — check Apps Script URL in setup.","warning",5000);
-      });
-  } else {
-    showToast("SKU "+code+" blocked locally. Set up Apps Script to sync to sheet.","info",5000);
+  var pend={code:code,name:name,brand:brand,dept:dept};
+  function applyLocal(){
+    blockedSkus[code]={code:code,name:name,brand:brand,dept:dept,date:new Date().toLocaleDateString("en-IN")};
+    localStorage.setItem("sewa_blocked_skus",JSON.stringify(blockedSkus));
+    updateBlockedBadge();
+    document.getElementById("h-blocked").textContent=blockedCount();
+    if (currentTabView==="blocked") renderBlockedList();
   }
-
-  // Update button
-  setTimeout(function(){
+  function finish(){
     btnEl.className="block-btn blocked-done";
     btnEl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Blocked';
-    btnEl.disabled=true;
-  },600);
+    setTimeout(function(){
+      if(currentPO){currentPO.items=currentPO.items.filter(function(x){return x.code!==code;});renderPO(true);}
+    },350);
+  }
+  function queueIt(){pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});pendingBlocks.push(pend);savePending();}
 
-  // Update hero stats
-  document.getElementById("h-blocked").textContent=Object.keys(blockedSkus).length;
-
-  // Refresh blocked list if on that tab
-  if (currentTabView==="blocked") renderBlockedList();
+  // Block instantly on screen, and save to the Blocked_SKU tab in the background (same web app for every login)
+  applyLocal();
+  queueIt();            // stays queued until the sheet confirms, so nothing is lost if the page is closed
+  finish();
+  showToast("SKU "+code+" blocked — saving to the Blocked_SKU tab…","info",2500);
+  writeBlockToSheet(pend).then(function(d){
+    pendingBlocks=pendingBlocks.filter(function(x){return x.code!==code;});savePending();tabBlocked[code]=1;
+    showToast(d.duplicate?("SKU "+code+" was already in the Blocked_SKU tab"):("✓ SKU "+code+" saved in the Blocked_SKU tab"),"success");
+  }).catch(function(){
+    showToast("SKU "+code+" is blocked here. The sheet could not be reached — it will be saved automatically on the next sync.","warning",7000);
+  });
 }
 
 // ── UNBLOCK SKU ──────────────────────────────────────────────────────
 function unblockSKU(code) {
+  var fromSheet = sheetBlocked.hasOwnProperty(code);
+  if (fromSheet && !gasUrl) {
+    showToast("This SKU is BLOCK in the Google Sheet. Change column B to OK in the sheet, then press Sync. (Or connect the Apps Script in ⚙ Setup to unblock from here.)","warning",7000);
+    return;
+  }
   if (!confirm("Unblock SKU "+code+"? This will also update the Google Sheet.")) return;
   delete blockedSkus[code];
   localStorage.setItem("sewa_blocked_skus",JSON.stringify(blockedSkus));
-  updateBlockedBadge();
-  document.getElementById("h-blocked").textContent=Object.keys(blockedSkus).length;
+  function finish(){
+    if (fromSheet) {
+      delete sheetBlocked[code];delete tabBlocked[code];
+      if (csvRows) { for (var i=1;i<csvRows.length;i++){ var r=csvRows[i]; if(r && String(r[C.CODE]||"").trim()===code){ r[C.BLOCKED]="OK"; break; } } }
+    }
+    updateBlockedBadge(); renderBlockedList(); resetPO();
+  }
   if (gasUrl) {
     var url=gasUrl+"?action=unblock&itemCode="+encodeURIComponent(code);
     fetch(url,{mode:"cors"})
       .then(function(r){return r.json();})
       .then(function(data){
-        if(data.ok){showToast("SKU "+code+" unblocked in sheet","success");}
-        else{showToast("Unblocked locally but sheet update failed","warning");}
+        if(data.ok){ finish(); showToast("SKU "+code+" unblocked in sheet","success"); }
+        else{ updateBlockedBadge(); renderBlockedList(); showToast("Sheet update failed — SKU stays blocked in the sheet","warning"); }
       })
-      .catch(function(){showToast("Unblocked locally. Sheet sync failed.","warning");});
+      .catch(function(){ updateBlockedBadge(); renderBlockedList(); showToast("Sheet sync failed — SKU stays blocked in the sheet","warning"); });
   } else {
-    showToast("SKU "+code+" unblocked locally","info");
+    finish(); showToast("SKU "+code+" unblocked locally","info");
   }
-  renderBlockedList();
-  resetPO();
 }
 
 function updateBlockedBadge() {
-  var count=Object.keys(blockedSkus).length;
+  var count=blockedCount();
   document.getElementById("blocked-badge").textContent=count;
-  document.getElementById("blocked-count-label").textContent=count+" blocked SKU"+(count===1?"":"s");
+  var hb=document.getElementById("h-blocked"); if(hb) hb.textContent=count;
+  document.getElementById("blocked-count-label").textContent=count.toLocaleString("en-IN")+" blocked SKU"+(count===1?"":"s")+" ("+Object.keys(sheetBlocked).length.toLocaleString("en-IN")+" from Google Sheet)";
 }
 
 function renderBlockedList() {
   var container=document.getElementById("blocked-list-container");
-  var keys=Object.keys(blockedSkus);
+  var all=allBlocked(), keys=Object.keys(all);
+  var fEl=document.getElementById("blocked-filter");
+  var q=fEl?fEl.value.trim().toLowerCase():"";
   if(!keys.length){
-    container.innerHTML='<div class="blocked-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><div style="font-weight:600;font-size:14px;color:var(--purple);margin-bottom:6px">No blocked SKUs</div><div style="font-size:12px">Click the <strong>Block</strong> button next to any item in the PO table to add it here.</div></div>';
+    container.innerHTML='<div class="blocked-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><div style="font-weight:600;font-size:14px;color:var(--purple);margin-bottom:6px">No blocked SKUs</div><div style="font-size:12px">Items marked BLOCK in the Google Sheet appear here automatically.</div></div>';
     return;
   }
-  var html="";
-  for(var i=0;i<keys.length;i++){
-    var item=blockedSkus[keys[i]];
+  if(q){keys=keys.filter(function(k){var it=all[k];return (it.code+" "+it.name+" "+it.brand+" "+it.dept).toLowerCase().indexOf(q)>=0;});}
+  var LIMIT=200, shown=keys.slice(0,LIMIT), html="";
+  for(var i=0;i<shown.length;i++){
+    var item=all[shown[i]];
     html+='<div class="blocked-item">'+
       '<div class="blocked-item-info">'+
       '<div class="blocked-item-code">'+item.code+'</div>'+
       '<div class="blocked-item-name">'+item.name+'</div>'+
-      '<div class="blocked-item-meta">'+item.brand+' &nbsp;·&nbsp; '+item.dept+' &nbsp;·&nbsp; Blocked on '+item.date+'</div>'+
+      '<div class="blocked-item-meta">'+item.brand+' &nbsp;·&nbsp; '+item.dept+' &nbsp;·&nbsp; '+(item.fromSheet?'Marked BLOCK in Google Sheet':'Blocked on '+item.date)+'</div>'+
       '</div>'+
-      '<button class="unblock-btn" type="button" onclick="unblockSKU(\''+item.code.replace(/'/g,"\\'")+'\')">'+
-      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'+
-      'Unblock</button>'+
+      '<button class="unblock-btn" type="button" onclick="unblockSKU(\''+String(item.code).replace(/'/g,"\\'")+'\')">Unblock</button>'+
       '</div>';
   }
+  if(keys.length>LIMIT) html+='<div style="text-align:center;font-size:12px;color:var(--text3);padding:8px">Showing first '+LIMIT+' of '+keys.length.toLocaleString("en-IN")+' — use the search box to find a specific SKU</div>';
+  if(!keys.length) html='<div style="text-align:center;font-size:13px;color:var(--text3);padding:1.5rem">No blocked SKU matches your search.</div>';
   container.innerHTML=html;
 }
 
@@ -1273,8 +1589,8 @@ function clearAllBlocked() {
 }
 
 function syncBlockedFromSheet() {
-  if(!gasUrl){showToast("Set up Apps Script URL first in the setup section","warning");return;}
-  showToast("Fetching blocked SKUs from sheet…","info");
+  syncSheet();   // re-reads the Blocked column of the sheet
+  if(!gasUrl){return;}
   fetch(gasUrl+"?action=list",{mode:"cors"})
     .then(function(r){return r.json();})
     .then(function(data){
@@ -1296,7 +1612,7 @@ function syncBlockedFromSheet() {
 function exportExcel(){
   if(!currentPO)return;
   var items=currentPO.items;
-  var label=(currentPO.brand||currentPO.section||currentPO.dept||"ALL").replace(/[^a-zA-Z0-9_]/g,"_");
+  var label=(poLabel(currentPO)==="All Items"?"ALL":poLabel(currentPO)).replace(/[^a-zA-Z0-9_]/g,"_");
   var now=new Date();
   var poNum="PO-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(Math.floor(Math.random()*1000)).padStart(3,"0");
   var poDate=now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
@@ -1307,75 +1623,57 @@ function exportExcel(){
   var orderI=redI.concat(grayI);
   var totalU=orderI.reduce(function(a,x){return a+(Number(x.reorder)||0);},0);
   var totalV=orderI.reduce(function(a,x){return a+(Number(x.reorder)||0)*(Number(x.rsp)||0);},0);
-  var hdr=["S.No.","Item Code","Item Name","Department","RSP (Rs.)","MAX Level","Last Stock","Reorder Qty","Value (Rs.)"];
+  var hdr=["S.No.","Item Code","Item Name","RSP (Rs.)","CP (Rs.)","Last Stock","Order Quantity","Manual Order Qty","Status"];
+  var dupSet=dupNameSet(items);
+  var manU=0,manV=0;
+  items.forEach(function(x){var q=mqVal(x.code);manU+=q;manV+=q*(Number(x.rsp)||0);});
 
   function cleanVal(v){
     if(v===null||v===undefined)return "";
     if(typeof v==="number")return v;
     var n=Number(v);
-    return isNaN(n)?String(v).replace(/[^-]/g,""):n;
+    return isNaN(n)?String(v).replace(/[^\x00-\x7F]/g,""):n;
   }
+  var STATUS={red:"Out of Stock",gray:"Low Stock",green:"Sufficient",purple:"Blocked"};
   function toRow(it,i){
     return[
       i+1,
       String(it.code||""),
       String(it.name||"").substring(0,80),
-      String(it.dept||""),
       cleanVal(it.rsp),
-      it.maxLvl!==null&&it.maxLvl!==undefined?cleanVal(it.maxLvl):"",
+      it.cp!==null&&it.cp!==undefined?cleanVal(it.cp):"",
       cleanVal(it.stock),
       cleanVal(it.reorder),
-      cleanVal((Number(it.reorder)||0)*(Number(it.rsp)||0))
+      mqVal(it.code)||"",
+      (STATUS[it.colorTag]||"")+(isDupName(dupSet,it.name)?" | DUPLICATE NAME":"")
     ];
   }
 
   var data=[];
-  // Header block
   data.push(["SEWA GIFT PALACE - PURCHASE ORDER"]);
-  data.push(["Christofin Impex | New Delhi"]);
   data.push([]);
   data.push(["PO Number:",poNum,"","PO Date:",poDate]);
-  data.push(["Filter:",currentPO.brand||currentPO.section||currentPO.dept||"All Items"]);
+  data.push(["Filter:",poLabel(currentPO)]);
+  data.push(["Items:",items.length,"","Need ordering:",orderI.length,"","Order Quantity units:",totalU]);
+  data.push(["Manual order units:",manU,"","Manual order value (Rs.):",manV]);
   data.push([]);
 
-  // OUT OF STOCK section
-  data.push(["OUT OF STOCK ("+redI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<redI.length;i++) data.push(toRow(redI[i],i));
-  data.push([]);
-
-  // LOW STOCK section
-  data.push(["LOW STOCK ("+grayI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<grayI.length;i++) data.push(toRow(grayI[i],i));
-  data.push([]);
-
-  // Grand total
-  data.push(["GRAND TOTAL"]);
-  data.push(["Total Items:",orderI.length,"","Total Units:",totalU,"","Total Value (Rs.):",totalV]);
-  data.push([]);
-
-  // BLOCKED section
-  if(blkI.length>0){
-    data.push(["BLOCKED - VERIFY BEFORE ORDERING ("+blkI.length+" items)"]);
-    data.push(["Note: These items are blocked and excluded from main PO"]);
+  // Department-wise list
+  var groups={};
+  items.forEach(function(x){var d=x.dept||"OTHER";(groups[d]=groups[d]||[]).push(x);});
+  Object.keys(groups).sort().forEach(function(d){
+    data.push(["DEPARTMENT: "+d+" ("+groups[d].length+" items)"]);
     data.push(hdr);
-    for(var i=0;i<blkI.length;i++) data.push(toRow(blkI[i],i));
+    for(var i=0;i<groups[d].length;i++) data.push(toRow(groups[d][i],i));
     data.push([]);
-  }
-
-  // SUFFICIENT section
-  data.push(["SUFFICIENT - NO ORDER NEEDED ("+greenI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<greenI.length;i++) data.push(toRow(greenI[i],i));
-  data.push([]);
+  });
   data.push([]);
   data.push(["Prepared By:","________________________","","Authorized By:","________________________"]);
 
   try {
     var wb=XLSX.utils.book_new();
     var ws=XLSX.utils.aoa_to_sheet(data);
-    ws["!cols"]=[{wch:6},{wch:14},{wch:44},{wch:20},{wch:11},{wch:11},{wch:12},{wch:12},{wch:14}];
+    ws["!cols"]=[{wch:7},{wch:14},{wch:48},{wch:11},{wch:11},{wch:11},{wch:15},{wch:17},{wch:30}];
     XLSX.utils.book_append_sheet(wb,ws,"Purchase Order");
     var filename=label+"_PO_"+poNum+".xlsx";
     XLSX.writeFile(wb,filename);
@@ -1390,9 +1688,9 @@ function exportExcel(){
 // ── EXPORT PDF ────────────────────────────────────────────────────────
 function exportPDF(){
   if(!currentPO)return;
-  var items=currentPO.items;
-  var filterBrand=currentPO.brand,filterSection=currentPO.section,filterDept=currentPO.dept;
-  var label=filterBrand||filterSection||filterDept||"All Items";
+  var items=currentPO.items.slice();
+  var dupSet=dupNameSet(items);   // always the complete list; blank Manual Order Qty where nothing was entered
+  var label=poLabel(currentPO);
   var now=new Date();
   var poNum="PO-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(Math.floor(Math.random()*1000)).padStart(3,"0");
   var poDate=now.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
@@ -1401,77 +1699,74 @@ function exportPDF(){
   var grayI=items.filter(function(x){return x.colorTag==="gray";});
   var blkI=items.filter(function(x){return x.colorTag==="purple";});
   var greenI=items.filter(function(x){return x.colorTag==="green";});
-  var orderI=redI.concat(grayI);
-  var totalU=orderI.reduce(function(a,x){return a+x.reorder;},0);
-  var totalV=orderI.reduce(function(a,x){return a+x.reorder*x.rsp;},0);
+  var orderI=items;
+  var totalU=orderI.reduce(function(a,x){return a+mqVal(x.code);},0);
+  var totalV=orderI.reduce(function(a,x){return a+mqVal(x.code)*x.rsp;},0);
+  function fmt(n){return Number(n).toLocaleString("en-IN");}
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function groupByDept(arr){var m={};for(var i=0;i<arr.length;i++){var d=arr[i].dept||"OTHER";if(!m[d])m[d]=[];m[d].push(arr[i]);}return Object.keys(m).sort().map(function(k){return{dept:k,rows:m[k]};});}
-  var TH=["S.No.","Item Code","Department","Item Name","RSP (₹)","MAX Level","Last Stock","Reorder Qty","Value (₹)"];
-  function buildRows(arr,qClr){
-    var html="",sno=1;
-    var groups=groupByDept(arr);
+  var TH=["S.No.","Item Code","Item Name","RSP (&#8377;)","CP (&#8377;)","Last Stock","Order Quantity","Manual Order Qty"];
+  var ROWBG={red:"#fdeaea",gray:"#fff6cf",green:"#e6f6ea",purple:"#f1eafc"};
+  function td(v,align,ex,bg){return '<td style="padding:4px 6px;font-size:10px;border:1px solid #dde3ec;background:'+bg+';text-align:'+(align||"left")+';'+(ex||"")+'">'+v+'</td>';}
+  function buildRows(arr){
+    var html="",sno=1,groups=groupByDept(arr);
     for(var gi=0;gi<groups.length;gi++){
       var g=groups[gi];
-      html+='<tr><td colspan="10" style="padding:3pt 8pt;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:#e8eef8;color:#1a2e4a;border:0.5pt solid #c5d3e8">&#9658; '+g.dept+'</td></tr>';
+      html+='<tr><td colspan="8" style="padding:5px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:#e8eef8;color:#1a2e4a;border:1px solid #c5d3e8">&#9658; '+esc(g.dept)+' <span style="font-weight:400">('+g.rows.length+')</span></td></tr>';
       for(var ri=0;ri<g.rows.length;ri++){
-        var it=g.rows[ri],bg=ri%2===0?"#fff":"#f8fafc";
-        var val=it.reorder*it.rsp;
-        var negS=it.isNeg?"color:#c0392b;font-weight:700;":"";
-        function td(v,align,ex){return'<td style="padding:3pt 4pt;font-size:7.5pt;border:0.5pt solid #dde3ec;background:'+bg+';text-align:'+(align||"left")+';'+(ex||"")+'">'+v+'</td>';}
+        var it=g.rows[ri],bg=ROWBG[it.colorTag]||"#fff",mq=mqVal(it.code);
         html+='<tr>'+
-          td(sno++,"center","color:#aaa;font-size:9px")+
-          td('<span style="font-family:monospace;font-size:7pt;color:#555">'+it.code+'</span>',"left","")+
-          td('<span style="font-size:7pt;color:#555">'+it.dept+'</span>',"left","")+
-          td(it.name+(it.isBlocked?'<span style="font-size:8px;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #c4b5fd;border-radius:3px;padding:0 3px;margin-left:3px">BLOCK</span>':""),"left","")+
-          td("&#8377;"+it.rsp.toLocaleString("en-IN"),"right","")+
-          td(it.maxLvl!==null?it.maxLvl:"—","center","color:#666")+
-          td(it.stock,"center",negS)+
-          td(it.reorder,"center","color:"+qClr+";font-weight:700")+
-          td("&#8377;"+val.toLocaleString("en-IN"),"right","color:"+qClr+";font-weight:700")+
+          td(sno++,"center","color:#777;",bg)+
+          td('<span style="font-family:monospace;font-size:9px;color:#555">'+esc(it.code)+'</span>',"left","",bg)+
+          td(esc(it.name)+(it.isBlocked?' <span style="font-size:8px;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #c4b5fd;border-radius:3px;padding:0 3px">BLOCK</span>':""),"left",isDupName(dupSet,it.name)?"color:#c0392b;font-weight:800":"",bg)+
+          td("&#8377;"+fmt(it.rsp),"right","",bg)+
+          td(it.cp!==null&&it.cp!==undefined?"&#8377;"+fmt(it.cp):"&mdash;","right","color:#555",bg)+
+          td(it.stock,"center","",bg)+
+          td(it.reorder,"center","font-weight:700",bg)+
+          td(mq?fmt(mq):"","center","font-weight:700;font-size:12px;color:#1a2e4a",bg)+
           '</tr>';
       }
     }
     return html;
   }
-  function buildSection(title,dotClr,bgClr,bdClr,arr,qClr){
-    if(!arr.length)return"";
-    return'<div class="section-hdr" style="padding:5pt 10pt;font-size:9pt;font-weight:700;background:'+bgClr+';color:'+qClr+';border:1pt solid '+bdClr+';border-radius:3pt;margin:7pt 0 3pt;display:flex;align-items:center;gap:6pt">'+
-      '<span style="width:7pt;height:7pt;border-radius:50%;background:'+dotClr+';display:inline-block;flex-shrink:0"></span>'+
-      title+' &nbsp;<span style="margin-left:auto;background:rgba(0,0,0,.08);padding:2px 10px;border-radius:12px;font-size:10px">'+arr.length+' items</span></div>'+
-      '<table style="width:100%;border-collapse:collapse;margin-bottom:4px"><thead>'+
-      '<colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup>'+
-      '<tr style="background:#1a2e4a">'+TH.map(function(h,i){return'<th style="padding:4pt 4pt;font-size:7.5pt;font-weight:700;color:#fff;text-align:'+(i>=4?"right":"left")+';border:0.5pt solid #0d1e32;letter-spacing:.2px">'+h+'</th>';}).join("")+'</tr>'+
-      '</thead><tbody>'+buildRows(arr,qClr)+'</tbody></table>';
+  function buildAll(arr){
+    if(!arr.length)return "";
+    return '<table><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup>'+
+      '<thead><tr style="background:#1a2e4a">'+TH.map(function(h,i){return '<th style="padding:7px 6px;font-size:10px;font-weight:700;color:#fff;text-align:'+(i>=5?"center":(i>=3?"right":"left"))+';border:1px solid #0d1e32">'+h+'</th>';}).join("")+'</tr></thead>'+
+      '<tbody>'+buildRows(arr)+'</tbody></table>';
   }
-  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+label+' PO '+poNum+'</title>'+
-    '<style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;margin:0;padding:0}html{width:100%}body{width:100%;font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#0f1923;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{width:100%}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{overflow:hidden;word-break:break-word}.c0{width:4%}.c1{width:9%}.c2{width:11%}.c3{width:27%}.c4{width:9%}.c5{width:7%}.c6{width:9%}.c7{width:9%}.c8{width:11%}.c9{width:4%}.no-print{display:none}@media print{html,body{width:100%}.page{break-inside:auto}tr{break-inside:avoid}.section-hdr{break-before:avoid;break-after:avoid}}</style></head><body style='margin:0;padding:0'>'+
+  var stats=[{lbl:"OUT OF STOCK",val:redI.length,bg:"#fff5f5",clr:"#c0392b"},{lbl:"LOW STOCK",val:grayI.length,bg:"#f7fafc",clr:"#4a5568"},{lbl:"BLOCKED",val:blkI.length,bg:"#faf5ff",clr:"#553c9a"},{lbl:"MANUAL ORDER UNITS",val:fmt(totalU),bg:"#eef2f8",clr:"#1a2e4a"},{lbl:"ORDER VALUE (RSP)",val:"&#8377;"+fmt(totalV),bg:"#fff8f0",clr:"#e87c1e"}];
+  var css='@page{size:A4 portrait;margin:8mm}'+
+    '*{box-sizing:border-box;margin:0;padding:0}'+
+    'body{font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#0f1923;background:#eef1f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+    '.page{max-width:1200px;margin:16px auto;background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);overflow:hidden}'+
+    'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
+    'th,td{overflow:hidden;word-break:break-word}'+
+    '.c0{width:5%}.c1{width:11%}.c2{width:36%}.c3{width:9%}.c4{width:9%}.c5{width:9%}.c6{width:10%}.c7{width:11%}'+
+    '@media print{body{background:#fff}.page{max-width:none;width:100%;margin:0;border-radius:0;box-shadow:none}.no-print{display:none}tr{break-inside:avoid}.sec-hdr{break-after:avoid}thead{display:table-header-group}table th,table td{font-size:8px!important;padding:3px 3px!important;white-space:normal}}';
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(label)+' PO '+poNum+'</title><style>'+css+'</style></head><body>'+
     '<div class="page">'+
-    '<div style="background:#1a2e4a;padding:10pt 16pt;text-align:center"><div style="font-size:16pt;font-weight:700;color:#fff;letter-spacing:.5px">SEWA GIFT PALACE</div><div style="font-size:8pt;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:2px">Christofin Impex &middot; New Delhi</div></div>'+
-    '<div style="background:#e87c1e;padding:5pt;text-align:center;font-size:11pt;font-weight:700;color:#fff;letter-spacing:.5px">PURCHASE ORDER &mdash; '+label.toUpperCase()+'</div>'+
-    '<div style="padding:4pt 10pt;background:#f0f4f8;border-bottom:1px solid #dde3ec;display:flex;justify-content:space-between;font-size:7.5pt;color:#555"><span><strong>Stock as of Day Latest</strong> &nbsp;|&nbsp; &#9679; = Needs Order &nbsp; &#9679; = Sufficient Stock</span><span><strong>PO No:</strong> '+poNum+' &nbsp;|&nbsp; <strong>Date:</strong> '+poDate+' &nbsp;|&nbsp; '+genTime+'</span></div>'+
+    '<div style="background:#1a2e4a;padding:16px;text-align:center"><div style="font-size:24px;font-weight:700;color:#fff;letter-spacing:.5px">SEWA GIFT PALACE</div></div>'+
+    '<div style="background:#e87c1e;padding:8px;text-align:center;font-size:15px;font-weight:700;color:#fff;letter-spacing:.6px">PURCHASE ORDER &mdash; '+esc(label.toUpperCase())+'</div>'+
+    '<div style="padding:7px 16px;background:#f0f4f8;border-bottom:1px solid #dde3ec;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10px;color:#555"><span><strong>Stock as of Day Latest</strong> &nbsp;|&nbsp; <span style="color:#c0392b">&#9632;</span> Out of stock &nbsp; <span style="color:#e0a800">&#9632;</span> Low stock &nbsp; <span style="color:#2f9e58">&#9632;</span> Sufficient</span><span><strong>PO No:</strong> '+poNum+' &nbsp;|&nbsp; <strong>Date:</strong> '+poDate+' &nbsp;|&nbsp; '+genTime+'</span></div>'+
     '<div style="display:flex;border-bottom:1.5px solid #dde3ec">'+
-    [{lbl:"OUT OF STOCK",val:redI.length,bg:"#fff5f5",clr:"#c0392b"},{lbl:"LOW STOCK",val:grayI.length,bg:"#f7fafc",clr:"#4a5568"},{lbl:"BLOCKED",val:blkI.length,bg:"#faf5ff",clr:"#553c9a"},{lbl:"ORDER UNITS",val:totalU,bg:"#eef2f8",clr:"#1a2e4a"},{lbl:"RSP VALUE",val:"&#8377;"+totalV.toLocaleString("en-IN"),bg:"#fff8f0",clr:"#e87c1e"}].map(function(s){return'<div style="flex:1;padding:6pt 8pt;background:'+s.bg+';border-right:1px solid #dde3ec"><div style="font-size:7pt;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:'+s.clr+';margin-bottom:2pt">'+s.lbl+'</div><div style="font-size:14pt;font-weight:700;color:'+s.clr+'">'+s.val+'</div></div>';}).join("")+
+    stats.map(function(s){return '<div style="flex:1;padding:10px 14px;background:'+s.bg+';border-right:1px solid #dde3ec"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;color:'+s.clr+';margin-bottom:3px">'+s.lbl+'</div><div style="font-size:22px;font-weight:700;color:'+s.clr+'">'+s.val+'</div></div>';}).join("")+
     '</div>'+
-    '<div style="padding:6pt 10pt">'+
-    buildSection("Out of Stock — Order Immediately","#c0392b","#fff5f5","#feb2b2",redI,"#c0392b")+
-    buildSection("Low Stock — Order Soon","#e87c1e","#fff8f0","#f5c07a",grayI,"#4a5568")+
-    (orderI.length?'<table style="width:100%;border-collapse:collapse;margin:4pt 0 10pt"><tr><td style="padding:6pt 10pt;font-size:9pt;font-weight:700;background:#1a2e4a;color:#fff;border:0.5pt solid #0d1e32">TOTAL &mdash; '+orderI.length+' items</td><td style="padding:8px 12px;font-size:11px;font-weight:700;background:#1a2e4a;color:#fff;border:1px solid #0d1e32;text-align:center;white-space:nowrap">'+totalU.toLocaleString("en-IN")+' units</td><td style="padding:8px 12px;font-size:11px;font-weight:700;background:#e87c1e;color:#fff;border:1px solid #c55e10;text-align:right;white-space:nowrap">&#8377;'+totalV.toLocaleString("en-IN")+'</td></tr></table>':"")+
-    buildSection("Blocked Items — Verify","#553c9a","#faf5ff","#c4b5fd",blkI,"#553c9a")+
-    buildSection("Sufficient Stock","#1a6b3a","#f0fff4","#9ae6b4",greenI,"#1a6b3a")+
+    '<div style="padding:8px 18px 18px">'+
+    buildAll(items)+
+    (orderI.length?'<table style="margin:10px 0 4px"><tr><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#1a2e4a;color:#fff">TOTAL &mdash; '+orderI.length+' items</td><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#1a2e4a;color:#fff;text-align:center;white-space:nowrap">'+fmt(totalU)+' units</td><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#e87c1e;color:#fff;text-align:right;white-space:nowrap">&#8377;'+fmt(totalV)+'</td></tr></table>':"")+
     '</div>'+
-    '<div style="padding:10pt 14pt;border-top:1pt solid #dde3ec;display:flex;gap:20pt;margin-top:6pt">'++
-    ['Prepared By','Checked By','Authorized By'].map(function(l){return'<div style="flex:1"><div style="font-size:7.5pt;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18pt">'+l+'</div><div style="border-top:1px solid #1a2e4a;padding-top:4px;font-size:9px;color:#888">Signature &amp; Date</div></div>';}).join("")+
+    '<div style="padding:12px 18px;border-top:1px solid #dde3ec;display:flex;gap:24px">'+
+    ["Prepared By","Checked By","Authorized By"].map(function(l){return '<div style="flex:1"><div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:22px">'+l+'</div><div style="border-top:1px solid #1a2e4a;padding-top:4px;font-size:10px;color:#888">Signature &amp; Date</div></div>';}).join("")+
     '</div>'+
-    '<div style="padding:6px 16px;border-top:1px solid #e8ecf0;font-size:8.5px;color:#aaa;text-align:center">SEWA GIFT PALACE / CHRISTOFIN IMPEX &middot; '+poNum+' &middot; '+genTime+'</div>'+
+    '<div style="padding:7px 16px;border-top:1px solid #e8ecf0;font-size:9px;color:#aaa;text-align:center">SEWA GIFT PALACE &middot; '+poNum+' &middot; '+genTime+'</div>'+
     '</div>'+
-    '<div class="no-print" style="text-align:center;padding:12pt;background:#f0f4f8;border-top:1px solid #dde3ec">'+
-    '<button onclick="window.print()" style="background:#1a2e4a;color:#fff;border:none;padding:8pt 24pt;font-size:11pt;font-weight:700;border-radius:4pt;cursor:pointer">Print / Save as PDF</button>'+
-    ' &nbsp;<span style="font-size:8pt;color:#888">In print dialog: Layout=Portrait, Margins=None, enable Background graphics</span>'+
-    '</div>'+
-    '<scr'+'ipt>window.onload=function(){document.title="'+label.replace(/"/g,"'")+' PO '+poNum+'";};<\/sc'+'ript></body></html>';
+    '<div class="no-print" style="text-align:center;padding:14px"><button onclick="window.print()" style="background:#1a2e4a;color:#fff;border:none;padding:10px 26px;font-size:14px;font-weight:700;border-radius:5px;cursor:pointer">Print / Save as PDF</button> &nbsp;<span style="font-size:11px;color:#888">Print dialog: Layout = Portrait, Margins = None, enable Background graphics</span></div>'+
+    '</body></html>';
   try{
     var blob=new Blob([html],{type:"text/html;charset=utf-8"});
     var url=URL.createObjectURL(blob);
-    var a=document.createElement("a");a.href=url;a.download=label.replace(/\s+/g,"_")+"_PO_"+poNum+".html";
+    var a=document.createElement("a");a.href=url;a.download=label.replace(/\s+/g,"_")+"_PO_DayLatest_"+poNum+".html";
     document.body.appendChild(a);a.click();document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},3000);
     showToast("PDF downloaded! Open the .html file and press Ctrl+P to print as PDF.","success",6000);
