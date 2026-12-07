@@ -303,16 +303,7 @@ table{table-layout:auto;min-width:0;width:100%}
 @media(max-width:700px){.totals-row td{font-size:11px;padding:8px 5px}}
 .tbl-wrap th{padding:10px 8px;font-size:10px;letter-spacing:.3px}
 .tbl-wrap td{padding:8px;font-size:12.5px;vertical-align:middle}
-.tbl-wrap th:nth-child(1),.tbl-wrap td:nth-child(1){width:34px;text-align:center}
-.tbl-wrap th:nth-child(2),.tbl-wrap td:nth-child(2){width:84px}
-.tbl-wrap th:nth-child(3){min-width:200px}
 .tbl-wrap td:nth-child(3){min-width:200px;line-height:1.35}
-.tbl-wrap th:nth-child(4),.tbl-wrap td:nth-child(4){width:96px}
-.tbl-wrap th:nth-child(n+5):nth-child(-n+10),.tbl-wrap td:nth-child(n+5):nth-child(-n+10){text-align:right;white-space:nowrap}
-.tbl-wrap th:nth-child(n+11),.tbl-wrap td:nth-child(n+11){text-align:center;white-space:nowrap}
-.tbl-wrap th:nth-child(11),.tbl-wrap td:nth-child(11){width:56px}
-.tbl-wrap th:nth-child(12),.tbl-wrap td:nth-child(12){width:96px}
-.tbl-wrap th:nth-child(13),.tbl-wrap td:nth-child(13){width:84px}
 .tbl-wrap .dept-row td{text-align:left!important;width:auto!important;min-width:0!important}
 .tbl-wrap td.c,.tbl-wrap th.c{text-align:right}
 .mq-in{width:76px}
@@ -333,6 +324,28 @@ table{table-layout:auto;min-width:0;width:100%}
   .tbl-wrap{max-height:calc(100vh - 80px)}
 }
 .tbl-wrap td.dup-name{color:#c0392b!important;font-weight:800!important}
+/* ── DEPARTMENT-WISE LIST, COLOURED ROWS ── */
+.tbl-wrap.t-navy{border-color:#d5dde8}
+.tbl-wrap.t-navy th{background:#eef2f8;color:var(--navy);border-bottom:1.5px solid #d5dde8}
+.tbl-wrap th:nth-child(1),.tbl-wrap td:nth-child(1){width:38px;text-align:center}
+.tbl-wrap th:nth-child(2),.tbl-wrap td:nth-child(2){width:96px}
+.tbl-wrap th:nth-child(3),.tbl-wrap td:nth-child(3){min-width:240px;line-height:1.35}
+.tbl-wrap th:nth-child(4),.tbl-wrap td:nth-child(4),.tbl-wrap th:nth-child(5),.tbl-wrap td:nth-child(5){width:90px;text-align:right;white-space:nowrap}
+.tbl-wrap th:nth-child(6),.tbl-wrap td:nth-child(6),.tbl-wrap th:nth-child(7),.tbl-wrap td:nth-child(7){width:96px;text-align:center;white-space:nowrap}
+.tbl-wrap th:nth-child(8),.tbl-wrap td:nth-child(8){width:130px;text-align:center}
+.tbl-wrap th:nth-child(9),.tbl-wrap td:nth-child(9){width:100px;text-align:center}
+.tbl-wrap tr.row-red td{background:#fdeaea}
+.tbl-wrap tr.row-gray td{background:#fff6cf}
+.tbl-wrap tr.row-green td{background:#e6f6ea}
+.tbl-wrap tr.row-purple td{background:#f1eafc}
+.tbl-wrap tr.row-red td:first-child{box-shadow:inset 4px 0 0 #c0392b}
+.tbl-wrap tr.row-gray td:first-child{box-shadow:inset 4px 0 0 #e0a800}
+.tbl-wrap tr.row-green td:first-child{box-shadow:inset 4px 0 0 #2f9e58}
+.tbl-wrap tr.row-purple td:first-child{box-shadow:inset 4px 0 0 #7c4dcc}
+.tbl-wrap tr.row-red:hover td{background:#fbdcdc}.tbl-wrap tr.row-gray:hover td{background:#ffefae}.tbl-wrap tr.row-green:hover td{background:#d6efdd}
+.dept-cnt{font-weight:500;color:var(--text3);letter-spacing:0}
+.po-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 18px;padding:11px 16px;background:var(--navy);color:#fff;border-radius:var(--r);font-size:13px}
+.po-total strong{color:#ffb04d}
 </style>
 </head>
 <body>
@@ -557,7 +570,7 @@ table{table-layout:auto;min-width:0;width:100%}
           <div class="mq-bar" id="mq-bar"><span id="mq-summary">Enter <strong>Manual Order Qty</strong> against the items you want to order (optional) — Export PDF and Export Excel are always available.</span><button type="button" id="mq-clear" onclick="clearManualQty()" style="display:none">Clear quantities</button></div>
           <div class="legend">
             <span><span class="ldot red"></span> Out of stock (order now)</span>
-            <span><span class="ldot gray"></span> Low stock (order soon)</span>
+            <span><span class="ldot gray" style="background:#e0a800"></span> Low stock (order soon)</span>
             <span><span class="ldot purple"></span> Blocked — verify</span>
             <span><span class="ldot green"></span> Sufficient</span>
           </div>
@@ -873,7 +886,7 @@ function doLogin() {
   var initials=user.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
   document.getElementById("user-av").textContent=initials;
   document.getElementById("user-nm").textContent=user.name.split(" ")[0];
-  document.getElementById("footer-user").textContent="Logged in as "+user.name;
+  document.getElementById("footer-user").textContent="Logged in as "+user.name+" · Version 06-Dec-2026 (dept A-Z)";
   document.getElementById("login-screen").style.display="none";
   document.getElementById("app-screen").style.display="block";
   syncSheet();
@@ -1284,13 +1297,14 @@ function generatePO(){
 
     var rsp=num(r[C.RSP])||0;
     var maxLvl=num(r[C.MAX_LVL]);
-    var stock=num(r[C.LAST_STOCK]);if(stock===null)stock=0;
+    var stockRaw=num(r[C.LAST_STOCK]);if(stockRaw===null)stockRaw=0;
+    var stock=stockRaw<0?0:stockRaw;      // negative stock is treated as 0
     var reorder=num(r[C.REORDER])||0;
     var cp=num(r[C.CP]);
-    if(stock<0)negCount++;
+    if(stockRaw<0)negCount++;
     var hasMissing=maxLvl===null;
     var trig=num(r[C.TRIGGER])||0;
-    var needsPO=trig>0;
+    var needsPO=trig>0||(stockRaw<0&&maxLvl!==null&&maxLvl>0);   // negative stock counts as 0, so it is below MAX
 
     var colorTag;
     if(isBlocked)continue;   // RULE: BLOCK items are never part of a PO
@@ -1304,12 +1318,14 @@ function generatePO(){
       code:itemCode,name:r[C.NAME]||"",brand:r[C.BRAND]||"",
       dept:r[C.DEPT]||"",section:r[C.SECTION]||"",
       rsp:rsp,cp:cp,maxLvl:maxLvl,stock:stock,reorder:reorder,
-      needsPO:needsPO,isNeg:stock<0,isBlocked:isBlocked,
+      needsPO:needsPO,isNeg:stockRaw<0,isBlocked:isBlocked,
       isBlockedLocal:isBlockedLocal,isBlockedSheet:isBlockedSheet,
       hasMissing:hasMissing,colorTag:colorTag,
       policy:(r[C.POLICY]!==undefined?r[C.POLICY]:"")
     });
   }
+  // A-Z by item name (shown inside each department; PDF and Excel follow the same order)
+  items.sort(function(x,y){return String(x.name||'').localeCompare(String(y.name||''),'en',{numeric:true,sensitivity:'base'});});
   currentPO={items:items,brand:brand,section:section,dept:dept,vendor:vendor,negCount:negCount};
   renderPO();
 }
@@ -1352,34 +1368,33 @@ function renderPO(noScroll){
   document.getElementById("stat-grid").innerHTML=shtml;
 
   var nw=document.getElementById("neg-warn");
-  if(negCount>0){nw.style.display="flex";document.getElementById("neg-warn-txt").textContent=negCount+" item(s) show negative stock — verify before ordering.";}
+  if(negCount>0){nw.style.display="flex";document.getElementById("neg-warn-txt").textContent=negCount+" item(s) had negative stock — counted as 0.";}
   else{nw.style.display="none";}
 
   // Table header with Block column
-  var TH=["#","Item Code","Item Name","Dept","RSP (₹)","CP (₹)","MAX Lvl","Last Stock","Reorder Qty","Value (₹)","Policy","Manual Order Qty","Action"];
+  var TH=["#","Item Code","Item Name","RSP (₹)","CP (₹)","Last Stock","Order Quantity","Manual Order Qty","Action"];
   var thRow="<tr>";
   for(var ti=0;ti<TH.length;ti++){
-    var align=ti>=4&&ti<10?"r":ti>=10?"c":"";
+    var align=(ti===3||ti===4)?"r":ti>=5?"c":"";
     thRow+='<th class="'+align+'">'+TH[ti]+"</th>";
   }
   thRow+="</tr>";
 
-  function buildTable(arr,tag){
+  function buildTable(arr){
     if(!arr.length)return"";
     var groups={},html="",sno=1;
     for(var ai=0;ai<arr.length;ai++){var it=arr[ai],d=it.dept||"OTHER";if(!groups[d])groups[d]=[];groups[d].push(it);}
     var depts=Object.keys(groups).sort();
     for(var di=0;di<depts.length;di++){
       var dn=depts[di];
-      html+='<tr class="dept-row"><td colspan="13">▸ '+dn+"</td></tr>";
+      html+='<tr class="dept-row"><td colspan="9">▸ '+dn+" <span class=\"dept-cnt\">("+groups[dn].length+")</span></td></tr>";
       var gi=groups[dn];
       for(var k=0;k<gi.length;k++){
         var it=gi[k];
-        var val=it.reorder*it.rsp;
-        var negCls=it.isNeg?" neg-val":"";
+        var negCls="";
+        var rowCls="row-"+it.colorTag;
         var blkTag=it.isBlocked?'<span class="blk-tag">BLOCKED</span>':"";
         var warnTag=it.hasMissing?'<span class="warn-tag">⚠ Missing MAX</span>':"";
-        var qtyCls="qty-"+tag;
         // Block button
         var isAlreadyBlocked=it.isBlocked||blockedSkus.hasOwnProperty(it.code)||sheetBlocked.hasOwnProperty(it.code);
         var blockBtnHtml;
@@ -1396,18 +1411,14 @@ function renderPO(noScroll){
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>'+
             'Block</button>';
         }
-        html+='<tr>'+
+        html+='<tr class="'+rowCls+'">'+
           '<td class="c" style="color:var(--text3);font-size:11px">'+(sno++)+'</td>'+
           '<td class="code-cell">'+it.code+'</td>'+
           '<td'+(isDupName(dupSet,it.name)?' class="dup-name" title="Duplicate product name"':'')+'>'+it.name+blkTag+warnTag+'</td>'+
-          '<td style="font-size:11px;color:var(--text3)">'+it.dept+'</td>'+
           '<td class="r">₹'+it.rsp.toLocaleString("en-IN")+'</td>'+
           '<td class="r" style="color:var(--text2)">'+(it.cp!==null&&it.cp!==undefined?"₹"+it.cp.toLocaleString("en-IN"):"—")+'</td>'+
-          '<td class="r" style="color:var(--text2)">'+(it.maxLvl!==null?it.maxLvl:"—")+'</td>'+
           '<td class="c'+negCls+'">'+it.stock+'</td>'+
-          '<td class="r '+qtyCls+'">'+it.reorder+'</td>'+
-          '<td class="r '+qtyCls+'">₹'+val.toLocaleString("en-IN")+'</td>'+
-          '<td class="c" style="font-weight:700">'+((it.policy===null||it.policy===undefined||it.policy==="")?"":String(it.policy).replace(/&/g,"&amp;").replace(/</g,"&lt;"))+'</td>'+
+          '<td class="c" style="font-weight:700">'+it.reorder+'</td>'+
           '<td class="c"><input class="mq-in" type="number" min="0" step="1" inputmode="numeric" data-code="'+String(it.code).replace(/"/g,"&quot;")+'" value="'+(mqVal(it.code)||"")+'" oninput="setManualQty(this)" onkeydown="mqKey(event)" title="Enter your own order quantity"></td>'+
           '<td class="c">'+blockBtnHtml+'</td>'+
           '</tr>';
@@ -1417,23 +1428,15 @@ function renderPO(noScroll){
   }
 
   var orderHTML="";
-  if(redItems.length){orderHTML+='<div class="banner red"><div class="bdot red"></div>Out of Stock — Order Immediately<span class="bcount">'+redItems.length+' items</span></div><div class="tbl-wrap t-red"><table><thead>'+thRow+'</thead><tbody>'+buildTable(redItems,"red")+'</tbody></table></div>';}
-  if(grayItems.length){orderHTML+='<div class="banner gray"><div class="bdot gray"></div>Low Stock — Order Soon<span class="bcount">'+grayItems.length+' items</span></div><div class="tbl-wrap t-gray"><table><thead>'+thRow+'</thead><tbody>'+buildTable(grayItems,"gray")+'</tbody></table></div>';}
-  if(needOrder.length){
-    orderHTML+='<table style="width:100%;border-collapse:collapse;margin-bottom:18px">'+
-      '<tr class="totals-row">'+
-      '<td colspan="9">Total — '+needOrder.length+' items &nbsp;·&nbsp; Blocked items excluded</td>'+
-      '<td class="r">'+totalUnits.toLocaleString("en-IN")+" units</td>"+
-      '<td class="r acc">₹'+totalRSP.toLocaleString("en-IN")+'</td>'+
-      '<td colspan="3"></td></tr></table>';
+  if(items.length){
+    orderHTML='<div class="tbl-wrap t-navy"><table><thead>'+thRow+'</thead><tbody>'+buildTable(items)+'</tbody></table></div>'+
+      '<div class="po-total"><span>Total — '+needOrder.length+' item'+(needOrder.length===1?'':'s')+' need ordering &nbsp;·&nbsp; Blocked items excluded</span>'+
+      '<span><strong>'+totalUnits.toLocaleString("en-IN")+'</strong> units &nbsp;·&nbsp; <strong>₹'+totalRSP.toLocaleString("en-IN")+'</strong></span></div>';
+  }else{
+    orderHTML='<div class="empty-state"><div style="font-weight:600;font-size:15px;color:var(--text2)">No items match these filters</div></div>';
   }
-  if(purpleItems.length){orderHTML+='<div class="banner purple"><div class="bdot purple"></div>Blocked Items — Verify<span class="bcount">'+purpleItems.length+' items</span></div><div style="background:var(--purple-bg);border:1px solid var(--purple-bd);border-radius:var(--r);padding:9px 14px;margin-bottom:8px;font-size:12px;color:var(--purple)">⚠ Blocked in IMS but have reorder quantities. Verify before ordering.</div><div class="tbl-wrap t-purple"><table><thead>'+thRow+'</thead><tbody>'+buildTable(purpleItems,"purple")+'</tbody></table></div>';}
-  if(!redItems.length&&!grayItems.length&&!purpleItems.length){orderHTML='<div class="empty-state empty-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#38a169"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div style="font-weight:600;font-size:15px;color:var(--green)">All stock levels are sufficient</div><div style="font-size:13px;margin-top:6px">No purchase order needed.</div></div>';}
   document.getElementById("order-section").innerHTML=orderHTML;
-
-  var okHTML="";
-  if(greenItems.length){okHTML='<div class="banner green"><div class="bdot green"></div>Sufficient Stock<span class="bcount">'+greenItems.length+' items</span></div><div class="tbl-wrap t-green"><table><thead>'+thRow+'</thead><tbody>'+buildTable(greenItems,"green")+'</tbody></table></div>';}
-  document.getElementById("ok-section").innerHTML=okHTML;
+  document.getElementById("ok-section").innerHTML="";
 
   var out=document.getElementById("po-output");
   out.style.display="block";
@@ -1620,7 +1623,10 @@ function exportExcel(){
   var orderI=redI.concat(grayI);
   var totalU=orderI.reduce(function(a,x){return a+(Number(x.reorder)||0);},0);
   var totalV=orderI.reduce(function(a,x){return a+(Number(x.reorder)||0)*(Number(x.rsp)||0);},0);
-  var hdr=["S.No.","Item Code","Item Name","Department","RSP (Rs.)","CP (Rs.)","MAX Level","Last Stock","Reorder Qty","Value (Rs.)","Policy","Manual Order Qty"];
+  var hdr=["S.No.","Item Code","Item Name","RSP (Rs.)","CP (Rs.)","Last Stock","Order Quantity","Manual Order Qty","Status"];
+  var dupSet=dupNameSet(items);
+  var manU=0,manV=0;
+  items.forEach(function(x){var q=mqVal(x.code);manU+=q;manV+=q*(Number(x.rsp)||0);});
 
   function cleanVal(v){
     if(v===null||v===undefined)return "";
@@ -1628,69 +1634,46 @@ function exportExcel(){
     var n=Number(v);
     return isNaN(n)?String(v).replace(/[^\x00-\x7F]/g,""):n;
   }
+  var STATUS={red:"Out of Stock",gray:"Low Stock",green:"Sufficient",purple:"Blocked"};
   function toRow(it,i){
     return[
       i+1,
       String(it.code||""),
       String(it.name||"").substring(0,80),
-      String(it.dept||""),
       cleanVal(it.rsp),
       it.cp!==null&&it.cp!==undefined?cleanVal(it.cp):"",
-      it.maxLvl!==null&&it.maxLvl!==undefined?cleanVal(it.maxLvl):"",
       cleanVal(it.stock),
       cleanVal(it.reorder),
-      cleanVal((Number(it.reorder)||0)*(Number(it.rsp)||0)),
-      cleanVal(it.policy),
-      mqVal(it.code)||""
+      mqVal(it.code)||"",
+      (STATUS[it.colorTag]||"")+(isDupName(dupSet,it.name)?" | DUPLICATE NAME":"")
     ];
   }
 
   var data=[];
-  // Header block
   data.push(["SEWA GIFT PALACE - PURCHASE ORDER"]);
   data.push([]);
   data.push(["PO Number:",poNum,"","PO Date:",poDate]);
   data.push(["Filter:",poLabel(currentPO)]);
+  data.push(["Items:",items.length,"","Need ordering:",orderI.length,"","Order Quantity units:",totalU]);
+  data.push(["Manual order units:",manU,"","Manual order value (Rs.):",manV]);
   data.push([]);
 
-  // OUT OF STOCK section
-  data.push(["OUT OF STOCK ("+redI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<redI.length;i++) data.push(toRow(redI[i],i));
-  data.push([]);
-
-  // LOW STOCK section
-  data.push(["LOW STOCK ("+grayI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<grayI.length;i++) data.push(toRow(grayI[i],i));
-  data.push([]);
-
-  // Grand total
-  data.push(["GRAND TOTAL"]);
-  data.push(["Total Items:",orderI.length,"","Total Units:",totalU,"","Total Value (Rs.):",totalV]);
-  data.push([]);
-
-  // BLOCKED section
-  if(blkI.length>0){
-    data.push(["BLOCKED - VERIFY BEFORE ORDERING ("+blkI.length+" items)"]);
-    data.push(["Note: These items are blocked and excluded from main PO"]);
+  // Department-wise list
+  var groups={};
+  items.forEach(function(x){var d=x.dept||"OTHER";(groups[d]=groups[d]||[]).push(x);});
+  Object.keys(groups).sort().forEach(function(d){
+    data.push(["DEPARTMENT: "+d+" ("+groups[d].length+" items)"]);
     data.push(hdr);
-    for(var i=0;i<blkI.length;i++) data.push(toRow(blkI[i],i));
+    for(var i=0;i<groups[d].length;i++) data.push(toRow(groups[d][i],i));
     data.push([]);
-  }
-
-  // SUFFICIENT section
-  data.push(["SUFFICIENT - NO ORDER NEEDED ("+greenI.length+" items)"]);
-  data.push(hdr);
-  for(var i=0;i<greenI.length;i++) data.push(toRow(greenI[i],i));
-  data.push([]);
+  });
   data.push([]);
   data.push(["Prepared By:","________________________","","Authorized By:","________________________"]);
 
   try {
     var wb=XLSX.utils.book_new();
     var ws=XLSX.utils.aoa_to_sheet(data);
-    ws["!cols"]=[{wch:6},{wch:14},{wch:44},{wch:20},{wch:11},{wch:11},{wch:11},{wch:12},{wch:12},{wch:14},{wch:9},{wch:17}];
+    ws["!cols"]=[{wch:7},{wch:14},{wch:48},{wch:11},{wch:11},{wch:11},{wch:15},{wch:17},{wch:30}];
     XLSX.utils.book_append_sheet(wb,ws,"Purchase Order");
     var filename=label+"_PO_"+poNum+".xlsx";
     XLSX.writeFile(wb,filename);
@@ -1722,43 +1705,35 @@ function exportPDF(){
   function fmt(n){return Number(n).toLocaleString("en-IN");}
   function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
   function groupByDept(arr){var m={};for(var i=0;i<arr.length;i++){var d=arr[i].dept||"OTHER";if(!m[d])m[d]=[];m[d].push(arr[i]);}return Object.keys(m).sort().map(function(k){return{dept:k,rows:m[k]};});}
-  var TH=["S.No.","Item Code","Department","Item Name","RSP (&#8377;)","CP (&#8377;)","MAX Level","Last date Stock","Order Qty","Value (&#8377;) RSP &times; Manual Qty","Policy","Manual Order Qty"];
+  var TH=["S.No.","Item Code","Item Name","RSP (&#8377;)","CP (&#8377;)","Last Stock","Order Quantity","Manual Order Qty"];
+  var ROWBG={red:"#fdeaea",gray:"#fff6cf",green:"#e6f6ea",purple:"#f1eafc"};
   function td(v,align,ex,bg){return '<td style="padding:4px 6px;font-size:10px;border:1px solid #dde3ec;background:'+bg+';text-align:'+(align||"left")+';'+(ex||"")+'">'+v+'</td>';}
-  function buildRows(arr,qClr){
+  function buildRows(arr){
     var html="",sno=1,groups=groupByDept(arr);
     for(var gi=0;gi<groups.length;gi++){
       var g=groups[gi];
-      html+='<tr><td colspan="12" style="padding:5px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:#e8eef8;color:#1a2e4a;border:1px solid #c5d3e8">&#9658; '+esc(g.dept)+'</td></tr>';
+      html+='<tr><td colspan="8" style="padding:5px 10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;background:#e8eef8;color:#1a2e4a;border:1px solid #c5d3e8">&#9658; '+esc(g.dept)+' <span style="font-weight:400">('+g.rows.length+')</span></td></tr>';
       for(var ri=0;ri<g.rows.length;ri++){
-        var it=g.rows[ri],bg=ri%2===0?"#fff":"#f8fafc",mq=mqVal(it.code),val=mq*it.rsp;
-        var negS=it.isNeg?"color:#c0392b;font-weight:700;":"";
-        var pol=(it.policy===null||it.policy===undefined||it.policy==="")?"":esc(it.policy);
+        var it=g.rows[ri],bg=ROWBG[it.colorTag]||"#fff",mq=mqVal(it.code);
         html+='<tr>'+
-          td(sno++,"center","color:#aaa;",bg)+
+          td(sno++,"center","color:#777;",bg)+
           td('<span style="font-family:monospace;font-size:9px;color:#555">'+esc(it.code)+'</span>',"left","",bg)+
-          td('<span style="color:#555">'+esc(it.dept)+'</span>',"left","",bg)+
           td(esc(it.name)+(it.isBlocked?' <span style="font-size:8px;font-weight:700;color:#553c9a;background:#faf5ff;border:1px solid #c4b5fd;border-radius:3px;padding:0 3px">BLOCK</span>':""),"left",isDupName(dupSet,it.name)?"color:#c0392b;font-weight:800":"",bg)+
           td("&#8377;"+fmt(it.rsp),"right","",bg)+
           td(it.cp!==null&&it.cp!==undefined?"&#8377;"+fmt(it.cp):"&mdash;","right","color:#555",bg)+
-          td(it.maxLvl!==null?it.maxLvl:"&mdash;","center","color:#666",bg)+
-          td(it.stock,"center",negS,bg)+
-          td(it.reorder,"center","color:"+qClr+";font-weight:700",bg)+
-          td(mq?"&#8377;"+fmt(val):"","right","color:"+qClr+";font-weight:700",bg)+
-          td(pol,"center","font-weight:700",bg)+
+          td(it.stock,"center","",bg)+
+          td(it.reorder,"center","font-weight:700",bg)+
           td(mq?fmt(mq):"","center","font-weight:700;font-size:12px;color:#1a2e4a",bg)+
           '</tr>';
       }
     }
     return html;
   }
-  function buildSection(title,dotClr,clr,arr,qClr){
+  function buildAll(arr){
     if(!arr.length)return "";
-    return '<div class="sec-hdr" style="display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:14px;font-weight:700;color:'+clr+'">'+
-      '<span style="width:12px;height:12px;border-radius:50%;background:'+dotClr+';display:inline-block"></span>'+
-      title+' <span style="font-weight:400;font-size:12px;color:#555">&nbsp;('+arr.length+' items)</span></div>'+
-      '<table><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"><col class="c10"><col class="c11"></colgroup>'+
-      '<thead><tr style="background:#1a2e4a">'+TH.map(function(h,i){return '<th style="padding:7px 6px;font-size:10px;font-weight:700;color:#fff;text-align:'+(i>=4?(i>=10?"center":"right"):"left")+';border:1px solid #0d1e32">'+h+'</th>';}).join("")+'</tr></thead>'+
-      '<tbody>'+buildRows(arr,qClr)+'</tbody></table>';
+    return '<table><colgroup><col class="c0"><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"></colgroup>'+
+      '<thead><tr style="background:#1a2e4a">'+TH.map(function(h,i){return '<th style="padding:7px 6px;font-size:10px;font-weight:700;color:#fff;text-align:'+(i>=5?"center":(i>=3?"right":"left"))+';border:1px solid #0d1e32">'+h+'</th>';}).join("")+'</tr></thead>'+
+      '<tbody>'+buildRows(arr)+'</tbody></table>';
   }
   var stats=[{lbl:"OUT OF STOCK",val:redI.length,bg:"#fff5f5",clr:"#c0392b"},{lbl:"LOW STOCK",val:grayI.length,bg:"#f7fafc",clr:"#4a5568"},{lbl:"BLOCKED",val:blkI.length,bg:"#faf5ff",clr:"#553c9a"},{lbl:"MANUAL ORDER UNITS",val:fmt(totalU),bg:"#eef2f8",clr:"#1a2e4a"},{lbl:"ORDER VALUE (RSP)",val:"&#8377;"+fmt(totalV),bg:"#fff8f0",clr:"#e87c1e"}];
   var css='@page{size:A4 portrait;margin:8mm}'+
@@ -1767,22 +1742,19 @@ function exportPDF(){
     '.page{max-width:1200px;margin:16px auto;background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.12);overflow:hidden}'+
     'table{width:100%;border-collapse:collapse;table-layout:fixed}'+
     'th,td{overflow:hidden;word-break:break-word}'+
-    '.c0{width:4%}.c1{width:8%}.c2{width:9%}.c3{width:19%}.c4{width:6%}.c5{width:6%}.c6{width:6%}.c7{width:7%}.c8{width:6%}.c9{width:10%}.c10{width:6%}.c11{width:11%}'+
+    '.c0{width:5%}.c1{width:11%}.c2{width:36%}.c3{width:9%}.c4{width:9%}.c5{width:9%}.c6{width:10%}.c7{width:11%}'+
     '@media print{body{background:#fff}.page{max-width:none;width:100%;margin:0;border-radius:0;box-shadow:none}.no-print{display:none}tr{break-inside:avoid}.sec-hdr{break-after:avoid}thead{display:table-header-group}table th,table td{font-size:8px!important;padding:3px 3px!important;white-space:normal}}';
   var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>'+esc(label)+' PO '+poNum+'</title><style>'+css+'</style></head><body>'+
     '<div class="page">'+
     '<div style="background:#1a2e4a;padding:16px;text-align:center"><div style="font-size:24px;font-weight:700;color:#fff;letter-spacing:.5px">SEWA GIFT PALACE</div></div>'+
     '<div style="background:#e87c1e;padding:8px;text-align:center;font-size:15px;font-weight:700;color:#fff;letter-spacing:.6px">PURCHASE ORDER &mdash; '+esc(label.toUpperCase())+'</div>'+
-    '<div style="padding:7px 16px;background:#f0f4f8;border-bottom:1px solid #dde3ec;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10px;color:#555"><span><strong>Stock as of Day Latest</strong> &nbsp;|&nbsp; &#9679; = Needs Order &nbsp; &#9679; = Sufficient Stock</span><span><strong>PO No:</strong> '+poNum+' &nbsp;|&nbsp; <strong>Date:</strong> '+poDate+' &nbsp;|&nbsp; '+genTime+'</span></div>'+
+    '<div style="padding:7px 16px;background:#f0f4f8;border-bottom:1px solid #dde3ec;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:10px;color:#555"><span><strong>Stock as of Day Latest</strong> &nbsp;|&nbsp; <span style="color:#c0392b">&#9632;</span> Out of stock &nbsp; <span style="color:#e0a800">&#9632;</span> Low stock &nbsp; <span style="color:#2f9e58">&#9632;</span> Sufficient</span><span><strong>PO No:</strong> '+poNum+' &nbsp;|&nbsp; <strong>Date:</strong> '+poDate+' &nbsp;|&nbsp; '+genTime+'</span></div>'+
     '<div style="display:flex;border-bottom:1.5px solid #dde3ec">'+
     stats.map(function(s){return '<div style="flex:1;padding:10px 14px;background:'+s.bg+';border-right:1px solid #dde3ec"><div style="font-size:10px;font-weight:700;letter-spacing:.5px;color:'+s.clr+';margin-bottom:3px">'+s.lbl+'</div><div style="font-size:22px;font-weight:700;color:'+s.clr+'">'+s.val+'</div></div>';}).join("")+
     '</div>'+
     '<div style="padding:8px 18px 18px">'+
-    buildSection("ORDER &mdash; Out of Stock","#c0392b","#c0392b",redI,"#c0392b")+
-    buildSection("ORDER &mdash; Low Stock","#e87c1e","#e87c1e",grayI,"#4a5568")+
+    buildAll(items)+
     (orderI.length?'<table style="margin:10px 0 4px"><tr><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#1a2e4a;color:#fff">TOTAL &mdash; '+orderI.length+' items</td><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#1a2e4a;color:#fff;text-align:center;white-space:nowrap">'+fmt(totalU)+' units</td><td style="padding:8px 12px;font-size:12px;font-weight:700;background:#e87c1e;color:#fff;text-align:right;white-space:nowrap">&#8377;'+fmt(totalV)+'</td></tr></table>':"")+
-    buildSection("BLOCKED ITEMS &mdash; Verify","#553c9a","#553c9a",blkI,"#553c9a")+
-    buildSection("SUFFICIENT STOCK","#1a6b3a","#1a6b3a",greenI,"#1a6b3a")+
     '</div>'+
     '<div style="padding:12px 18px;border-top:1px solid #dde3ec;display:flex;gap:24px">'+
     ["Prepared By","Checked By","Authorized By"].map(function(l){return '<div style="flex:1"><div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.5px;margin-bottom:22px">'+l+'</div><div style="border-top:1px solid #1a2e4a;padding-top:4px;font-size:10px;color:#888">Signature &amp; Date</div></div>';}).join("")+
