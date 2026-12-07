@@ -886,7 +886,7 @@ function doLogin() {
   var initials=user.name.split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
   document.getElementById("user-av").textContent=initials;
   document.getElementById("user-nm").textContent=user.name.split(" ")[0];
-  document.getElementById("footer-user").textContent="Logged in as "+user.name+" · Version 06-Dec-2026 (dept A-Z)";
+  document.getElementById("footer-user").textContent="Logged in as "+user.name+" · Version 07-Dec-2026 (PO filter = Order Qty)";
   document.getElementById("login-screen").style.display="none";
   document.getElementById("app-screen").style.display="block";
   syncSheet();
@@ -1312,7 +1312,7 @@ function generatePO(){
     else if(stock<=0){colorTag="red";}
     else{colorTag="gray";}
 
-    if(poOnly&&colorTag==="green")continue;
+    if(poOnly&&colorTag==="green"&&!(reorder>0))continue;   // show every item that has an Order Quantity
 
     items.push({
       code:itemCode,name:r[C.NAME]||"",brand:r[C.BRAND]||"",
@@ -1349,7 +1349,7 @@ function renderPO(noScroll){
   var grayItems=items.filter(function(x){return x.colorTag==="gray";});
   var purpleItems=items.filter(function(x){return x.colorTag==="purple";});
   var greenItems=items.filter(function(x){return x.colorTag==="green";});
-  var needOrder=items.filter(function(x){return x.colorTag==="red"||x.colorTag==="gray";});
+  var needOrder=items.filter(function(x){return x.colorTag==="red"||x.colorTag==="gray"||x.reorder>0;});
   var totalUnits=needOrder.reduce(function(a,x){return a+x.reorder;},0);
   var totalRSP=needOrder.reduce(function(a,x){return a+x.reorder*x.rsp;},0);
 
