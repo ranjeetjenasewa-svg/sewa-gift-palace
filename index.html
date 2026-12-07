@@ -122,6 +122,11 @@ nav{position:sticky;top:0;z-index:100;background:linear-gradient(90deg,var(--nav
 .toggle-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text2)}
 .toggle-lbl{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
 .toggle-lbl input[type=checkbox]{width:15px;height:15px;accent-color:var(--navy);cursor:pointer}
+#chk-po-only{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:2px solid #94a3b8;border-radius:5px;background:#fff;display:inline-grid;place-content:center;flex:0 0 auto;transition:.15s}
+#chk-po-only:checked{background:#ea7a12;border-color:#ea7a12}
+#chk-po-only:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.toggle-lbl.po-toggle{padding:7px 12px;border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;font-weight:600;transition:.15s}
+.toggle-lbl.po-toggle.on{background:#fff3e6;border-color:#ea7a12;color:#b45309}
 .gen-btn{padding:10px 20px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:600;font-size:14px;box-shadow:0 3px 12px rgba(232,124,30,.35);display:flex;align-items:center;gap:8px;border-radius:var(--r)}
 .gen-btn:hover{box-shadow:0 5px 18px rgba(232,124,30,.5);transform:translateY(-1px)}
 .filter-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--surf3);align-items:center;justify-content:space-between}
@@ -543,7 +548,7 @@ table{table-layout:auto;min-width:0;width:100%}
             </div>
           </div>
           <div class="toggle-row">
-            <label class="toggle-lbl"><input type="checkbox" id="chk-po-only" onchange="resetPO()"> Show only items requiring PO</label>
+            <label class="toggle-lbl po-toggle" id="po-toggle"><input type="checkbox" id="chk-po-only" onchange="this.parentNode.classList.toggle('on',this.checked);resetPO()"> Show only items requiring PO</label>
           </div>
         </div>
       </div>
