@@ -1458,6 +1458,7 @@ function loadData(silent){
       DB.parties         = d.parties         || [];
       DB.salesmanSummary = d.salesmanSummary  || [];
       DB.grandTotal      = d.grandTotal       || 0;
+      DB.sheetClosingTotal = (d.sheetClosingTotal!==undefined) ? d.sheetClosingTotal : null;
       _isSyncing = false;
       _finishLoad(d);
       runQueued();
@@ -1513,7 +1514,11 @@ function loadSummary(){
     });
   });
 
-  document.getElementById('s-netOut').textContent     = inr(netOut);
+  /* Net Outstanding = SUM of Closing Amt in MASTER OUT (same as the sheet); balance after dashboard payments shown on hover */
+  const sheetSum=(DB.sheetClosingTotal!==null&&DB.sheetClosingTotal!==undefined)?DB.sheetClosingTotal:DB.parties.reduce(function(a,p){return a+(Number(p.closing)||0);},0);
+  const nEl=document.getElementById('s-netOut');
+  nEl.textContent=inr(sheetSum);
+  nEl.parentElement.title='Sum of Closing Amt column in MASTER OUT\nBalance after payments entered in dashboard: '+inr(netOut);
   document.getElementById('s-todayTotal').textContent = inr(todayTotal);
   document.getElementById('s-todayCash').textContent  = inr(todayCash);
   document.getElementById('s-todayCheque').textContent= inr(todayCheque);
